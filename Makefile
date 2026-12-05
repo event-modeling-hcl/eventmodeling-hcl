@@ -8,7 +8,7 @@ WASM_DIR := web/playground
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test test-race vet fmt-check tidy-check staticcheck exhaustive vulncheck validate-examples examples-fmt-check model-fmt-check model-valid model-ready build-wasm wasm-check release-tag-check release-annotation-check release-version-check verify clean
+.PHONY: help build test test-race vet fmt-check tidy-check staticcheck exhaustive vulncheck validate-examples examples-fmt-check model-fmt-check model-valid model-ready build-wasm wasm-check release-tag-check release-annotation-check release-version-check verify prepare-release clean
 
 help: ## List available commands.
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {printf "%-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -96,10 +96,16 @@ release-annotation-check: ## Test annotated-tag verification from a tagless chec
 release-version-check: ## Verify the linker-injected release version is reported by emhcl.
 	@temporary=$$(mktemp -d); \
 	trap 'rm -rf "$$temporary"' EXIT; \
-	$(GO) build -ldflags '-X main.buildVersion=v0.18.0' -o "$$temporary/emhcl" ./cmd/emhcl; \
-	test "$$($$temporary/emhcl version)" = 'emhcl v0.18.0'
+	$(GO) build -ldflags '-X main.buildVersion=v0.18.1' -o "$$temporary/emhcl" ./cmd/emhcl; \
+	test "$$($$temporary/emhcl version)" = 'emhcl v0.18.1'
 
 verify: fmt-check tidy-check vet test test-race staticcheck exhaustive vulncheck validate-examples examples-fmt-check wasm-check release-tag-check release-annotation-check release-version-check ## Run the complete local verification suite.
+
+prepare-release: ## Prepare release version=vX.Y.Z: date the changelog, bump version references, run verify.
+	@test -n "$(version)" || { echo "usage: make $@ version=vX.Y.Z" >&2; exit 2; }
+	sh scripts/prepare-release.sh "$(version)"
+	$(MAKE) verify
+	@printf '\n%s is ready. Review the diff, commit it, then publish:\n  git push origin main\n  git tag -a %s -m "Release %s"\n  git push origin %s\n' '$(version)' '$(version)' '$(version)' '$(version)'
 
 clean: ## Remove locally built artifacts.
 	rm -rf bin dist $(WASM_DIR)/emhcl.wasm $(WASM_DIR)/wasm_exec.js $(WASM_DIR)/seed.js
