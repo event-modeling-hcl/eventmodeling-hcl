@@ -49,3 +49,20 @@ if the source-model mapping changes, and `CHANGELOG.md`.
 - Keep changes focused; unrelated cleanup belongs in a separate PR.
 - Update `CHANGELOG.md` for user-visible changes.
 - Make sure `make verify` passes before requesting review.
+
+## Preparing a release
+
+Record every user-visible change under `## [Unreleased]` in `CHANGELOG.md`,
+then run:
+
+```bash
+make prepare-release version=vX.Y.Z
+```
+
+The command rejects a version that is not a stable `vMAJOR.MINOR.PATCH`
+newer than the latest tag, and an empty `[Unreleased]` section. It dates the
+`[Unreleased]` notes as `vX.Y.Z`, moves the release references in `Makefile`,
+`README.md`, and `architecture-guide.md` to `vX.Y.Z`, and runs `make verify`.
+If the release changes the specification version, update the specification
+sentence at the top of `README.md` first. Review the diff, commit it, and push
+an annotated `vX.Y.Z` tag to publish the release.
