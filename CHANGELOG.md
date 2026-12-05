@@ -21,6 +21,10 @@ and typed IR. The authoritative Event Modeling HCL language history is in the
   - While the slice titles are hidden, a bar above the canvas names each slice at a constant
     size. A click on a label opens the slice at 100%.
 
+### Fixed
+
+- The toolchain, CI verification, and release builds select Go 1.26.11. This version fixes standard-library vulnerability GO-2026-6859 in `net/http`, which `emhcl serve` reaches.
+
 ## [v0.18.0] - 2026-11-10
 
 This release adds an Index view to the HTML diagram.
