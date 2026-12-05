@@ -6,6 +6,8 @@ and typed IR. The authoritative Event Modeling HCL language history is in the
 
 ## [Unreleased]
 
+## [v0.19.0] - 2026-12-05
+
 ### Added
 
 - The HTML diagram navigates large boards. A chapter of 20 slices draws a board about
