@@ -17,6 +17,10 @@ and typed IR. The authoritative Event Modeling HCL language history is in the
 
 - `make build-wasm` builds with `-trimpath`, so `emhcl.wasm` does not depend on the checkout path.
 
+### Fixed
+
+- The toolchain, CI verification, and release builds select Go 1.26.12. This version fixes standard-library vulnerability GO-2026-7052 in `net/http`, which `emhcl` reaches.
+
 ## [v0.19.0] - 2026-12-05
 
 ### Added
