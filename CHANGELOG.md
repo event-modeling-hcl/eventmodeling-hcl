@@ -6,6 +6,12 @@ and typed IR. The authoritative Event Modeling HCL language history is in the
 
 ## [Unreleased]
 
+## [v0.20.0] - 2026-12-18
+
+This release adds a Scenarios row to the HTML diagram and fixes a standard-library vulnerability.
+The Event Modeling HCL language stays at Specification v0.8.0.
+Existing models need no changes.
+
 ### Added
 
 - Each release attaches `emhcl.wasm`, the WebAssembly build that the playground runs,
