@@ -148,9 +148,13 @@ Chapter views show source events from other chapters when a local slice consumes
 The source workflows stay in their own chapters.
 The event arrows still connect to the local read models and processors.
 
+In Model and Compact, a **Scenarios** row shows the Given, When, and Then steps of each slice.
+The row is below the events of the slice. Select a scenario to open the slice details with examples.
+To hide the row, open **Filters** and clear **Scenarios row**.
+
 Scenario colors identify the referenced element, not the Given, When, or Then label.
 Read models are green, commands are blue, and events are orange.
-The detail drawer and Slides use these same colors.
+The detail drawer, the Scenarios row, and Slides use these same colors.
 
 Automation slices place the read model before the processor, followed by the command and its output event.
 Feedback arrows do not change this order.

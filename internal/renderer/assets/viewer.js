@@ -166,37 +166,38 @@ function refChip(rk, name){
 function openSlice(i){
   openSliceDetail(MODEL.slices[i], "slice " + String(i+1).padStart(2,"0"));
 }
+// One scenario as Given / When / Then steps. The drawer and the scenario row share it.
+function scenarioHTML(scn){
+  const rows = [];
+  (scn.given||[]).forEach(g=>{
+    rows.push(`<div class="gwt given" data-kind="${esc(g.refKind||"")}"><span class="k">Given</span><div class="c">`+
+      `<div class="cn">${esc(g.title)}</div>`+ (g.ref?refChip(g.refKind,g.ref):"")+
+      (g.examples?`<div class="ex">${esc(JSON.stringify(g.examples))}</div>`:"")+`</div></div>`);
+  });
+  if(scn.when){
+    const w=scn.when;
+    rows.push(`<div class="gwt when" data-kind="${esc(w.refKind||"")}"><span class="k">When</span><div class="c">`+
+      `<div class="cn">${esc(w.title)}</div>`+(w.ref?refChip(w.refKind,w.ref):"")+
+      (w.fields && w.fields.length?`<div class="ex">${w.fields.map(esc).join(", ")}</div>`:"")+`</div></div>`);
+  }
+  (scn.then||[]).forEach(t=>{
+    rows.push(`<div class="gwt then${t.error?" err":""}" data-kind="${esc(t.refKind||"")}"><span class="k">Then</span><div class="c">`+
+      `<div class="cn">${esc(t.title)}</div>`+
+      (t.ref?refChip(t.refKind,t.ref):"")+
+      (t.error?`<div class="ex err-msg">${esc(t.error)}</div>`:"")+
+      (t.emptyList?`<span class="flag">expect_empty_list</span>`:"")+
+      (t.noDispatch?`<span class="flag">expect_no_dispatch</span>`:"")+`</div></div>`);
+  });
+  return `<div class="scenario"><div class="sh">${esc(scn.title)}</div>${rows.join("")}`+
+    (scn.comments||[]).map(comment=>`<div class="comment">💬 ${esc(comment)}</div>`).join("")+`</div>`;
+}
 // The drawer for one slice; `place` names where it sits (story position or off-board).
 function openSliceDetail(s, place){
   const secs = [];
 
   // scenarios
   if(s.scenarios && s.scenarios.length){
-    const sc = s.scenarios.map(scn=>{
-      const rows = [];
-      (scn.given||[]).forEach(g=>{
-        rows.push(`<div class="gwt given" data-kind="${esc(g.refKind||"")}"><span class="k">Given</span><div class="c">`+
-          `<div class="cn">${esc(g.title)}</div>`+ (g.ref?refChip(g.refKind,g.ref):"")+
-          (g.examples?`<div class="ex">${esc(JSON.stringify(g.examples))}</div>`:"")+`</div></div>`);
-      });
-      if(scn.when){
-        const w=scn.when;
-        rows.push(`<div class="gwt when" data-kind="${esc(w.refKind||"")}"><span class="k">When</span><div class="c">`+
-          `<div class="cn">${esc(w.title)}</div>`+(w.ref?refChip(w.refKind,w.ref):"")+
-          (w.fields && w.fields.length?`<div class="ex">${w.fields.map(esc).join(", ")}</div>`:"")+`</div></div>`);
-      }
-      (scn.then||[]).forEach(t=>{
-        rows.push(`<div class="gwt then${t.error?" err":""}" data-kind="${esc(t.refKind||"")}"><span class="k">Then</span><div class="c">`+
-          `<div class="cn">${esc(t.title)}</div>`+
-          (t.ref?refChip(t.refKind,t.ref):"")+
-          (t.error?`<div class="ex err-msg">${esc(t.error)}</div>`:"")+
-          (t.emptyList?`<span class="flag">expect_empty_list</span>`:"")+
-          (t.noDispatch?`<span class="flag">expect_no_dispatch</span>`:"")+`</div></div>`);
-      });
-      return `<div class="scenario"><div class="sh">${esc(scn.title)}</div>${rows.join("")}`+
-        (scn.comments||[]).map(comment=>`<div class="comment">💬 ${esc(comment)}</div>`).join("")+`</div>`;
-    }).join("");
-    secs.push(`<div class="sec"><h3>Scenarios · Given / When / Then</h3>${sc}</div>`);
+    secs.push(`<div class="sec"><h3>Scenarios · Given / When / Then</h3>${s.scenarios.map(scenarioHTML).join("")}</div>`);
   } else {
     secs.push(`<div class="sec"><h3>Scenarios</h3><div class="empty">No scenarios documented for this slice.</div></div>`);
   }
@@ -229,10 +230,29 @@ function closeDrawer(){ drawer.classList.remove("open"); scrim.classList.remove(
 scrim.onclick = closeDrawer;
 document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeDrawer(); });
 
+// The last row of the Model and Compact boards: the scenarios of each slice, below its events.
+function scenarioRow(slices){
+  const frag = document.createDocumentFragment();
+  const rail = el("div","cell rail-lane scenario-rail");
+  rail.appendChild(el("div","txt","Scenarios<small>given · when · then</small>"));
+  frag.appendChild(rail);
+  slices.forEach((s,i)=>{
+    const cell = el("div","cell band scenarios");
+    cell.dataset.slice = i;
+    if(s.scenarios && s.scenarios.length) cell.innerHTML = s.scenarios.map(scenarioHTML).join("");
+    else {
+      cell.classList.add("lane-empty");
+      cell.appendChild(el("div","lane-empty-mark","No scenarios"));
+    }
+    frag.appendChild(cell);
+  });
+  return frag;
+}
+
 /* --------------------------- shared namespace for the other views --------------------------- */
 const EMC = {
   MODEL, FULL_MODEL, OFF_BOARD, chapters, chapterHref, chapterSlices, ELEMENTS, SLICE_OF, EDGES, NEIGHBORS,
-  el, esc, statusVar, openSlice, openSliceDetail,
+  el, esc, statusVar, openSlice, openSliceDetail, scenarioRow,
   KIND_LABEL, kindLabel, hasWireframe, PAT_SVG, PATTERN_LABEL, PATTERN_NOTE, STATUS_LABEL, ACTOR_SVG, GEAR_SVG,
   ctxTitle, ctxExternal, aggTitle, eventCtx,
 };
@@ -585,6 +605,7 @@ function renderEventModel(){
       MODEL.slices.forEach((s, si) => frag.appendChild(eventLaneCell(s, si, ctx, agg, cix, aggIx)));
     });
   });
+  frag.appendChild(scenarioRow(MODEL.slices));
 
   board.appendChild(frag);
 
@@ -728,7 +749,7 @@ function renderEventModel(){
       const st = s.status||"created";
       const sliceVisible = state.statuses.size===0 || state.statuses.has(st);
       board.querySelector('.slice-head[data-slice="'+i+'"]').classList.toggle("filtered", !sliceVisible);
-      board.querySelectorAll('.actor-card[data-slice="'+i+'"]').forEach(actor=>actor.classList.toggle("filtered", !sliceVisible));
+      board.querySelectorAll('.actor-card[data-slice="'+i+'"], .band.scenarios[data-slice="'+i+'"]').forEach(node=>node.classList.toggle("filtered", !sliceVisible));
       s.elements.forEach(e=>{
         const c = board.querySelector('.card[data-id="'+e.id+'"]'); if(!c) return;
         const okCtx = state.context==="__all" || !e.ctx || e.ctx===state.context;
@@ -746,8 +767,8 @@ function renderEventModel(){
     if(e.target.closest(".hotspot")) return;
     const sh = e.target.closest(".slice-head");
     if(sh){ openSlice(+sh.dataset.slice); return; }
-    const card = e.target.closest(".card");
-    if(card){ openSlice(+card.dataset.slice); }
+    const node = e.target.closest(".card, .band.scenarios");
+    if(node){ openSlice(+node.dataset.slice); }
   });
 
   /* --------------------------- legend --------------------------- */
@@ -1091,6 +1112,12 @@ $("#t-fields").addEventListener("change", e=>{
   board.classList.toggle("show-fields", e.target.checked);
   relayoutAll();
 });
+// The scenario row has one setting for the Model and Compact boards.
+const scenariosSwitch = $("#f-scenarios-switch");
+$("#t-scenarios").addEventListener("change", e=>{
+  [boardModel, boardCompact].forEach(board=>board.classList.toggle("hide-scenarios", !e.target.checked));
+  relayoutAll();
+});
 function updateFiltersCount(){
   const state = EMC.filterState;
   const active = state ? (state.statuses.size ? 1 : 0) + (state.context !== "__all" ? 1 : 0) : 0;
@@ -1277,6 +1304,7 @@ function showPage(name, route){
     const board = name === "model" ? boardModel : (name === "storming" ? boardES : boardCompact);
     board.classList.toggle("show-fields", showFields);
   }
+  scenariosSwitch.hidden = name !== "model" && name !== "compact";
   if(name === "model") renderEventModel();
   else if(name === "storming") window.renderEventStorming && window.renderEventStorming();
   else if(name === "contextmap") window.renderContextMap && window.renderContextMap();

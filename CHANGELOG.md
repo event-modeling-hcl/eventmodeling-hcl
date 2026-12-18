@@ -12,6 +12,10 @@ and typed IR. The authoritative Event Modeling HCL language history is in the
   and the `wasm_exec.js` of the Go toolchain that built it.
   `checksums.txt` lists both files, and both have GitHub build provenance.
   Tools that run emhcl in a browser can pin a release instead of building Go.
+- The Model and Compact views show a Scenarios row below the events of each slice.
+  The row shows the Given, When, and Then steps of each scenario.
+  Select a scenario to open the slice details with examples.
+  To hide the row, open **Filters** and clear **Scenarios row**.
 
 ### Changed
 

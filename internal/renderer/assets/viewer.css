@@ -354,6 +354,17 @@ button{font-family:inherit}
 .agg-lane .agg-name{font-family:var(--font-cond); font-weight:700; font-stretch:condensed;
   letter-spacing:.02em; font-size:11px; color:var(--ink-soft); line-height:1.2}
 
+/* scenario row: the Given / When / Then of each slice, below its events */
+.band.scenarios{grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; min-height:72px;
+  border-top:2px solid var(--line); cursor:pointer}
+.band.scenarios .scenario{margin:0; border-radius:4px}
+.band.scenarios .scenario:hover{border-color:var(--accent)}
+.band.scenarios .gwt{padding:6px 10px}
+.band.scenarios .gwt .c .cn{font-size:12px}
+.band.scenarios .ex:not(.err-msg), .band.scenarios .comment{display:none}
+.band.scenarios.lane-empty{align-items:center; justify-items:center; cursor:default}
+.scenario-rail{border-top:2px solid var(--line)}
+.board.hide-scenarios .scenario-rail, .board.hide-scenarios .band.scenarios{display:none}
 .band.events.agg-band{min-height:92px}
 .band.events.agg-band.lane-empty{align-items:center; justify-items:center}
 .lane-empty-mark{grid-column:1/-1; text-align:center; color:var(--ink-faint); opacity:.35;
@@ -471,7 +482,7 @@ button{font-family:inherit}
 .board .slice-hotspots .hotspot::after{bottom:auto; top:104%; right:auto; left:0}
 
 /* filtering + hover dimming */
-.card.filtered, .actor-card.filtered, .slice-head.filtered{opacity:.2; pointer-events:none; filter:saturate(.4)}
+.card.filtered, .actor-card.filtered, .slice-head.filtered, .band.scenarios.filtered{opacity:.2; pointer-events:none; filter:saturate(.4)}
 .board.hovering .card:not(.is-hot){opacity:.32}
 .board.hovering .actor-card:not(.is-hot){opacity:.32}
 .board.hovering .card.is-hot{box-shadow:var(--sticky-shadow-hot); transform:translateY(-4px) rotate(0)}
@@ -703,6 +714,7 @@ button{font-family:inherit}
   font:700 calc(11px / var(--zoom-step, 1))/calc(16px / var(--zoom-step, 1)) system-ui, sans-serif; text-align:center;
   box-shadow:0 0 0 calc(2px / var(--zoom-step, 1)) var(--board)}
 [data-detail] .slice-head > *{visibility:hidden}
+[data-detail] .band.scenarios > *{visibility:hidden}
 [data-detail="blocks"] .card .ct, [data-detail="blocks"] .card .kind{visibility:hidden}
 
 .slice-labels{position:absolute; z-index:20; height:30px; overflow:hidden; pointer-events:none}

@@ -366,6 +366,7 @@
     evRail.appendChild(EMC.el("div","txt","Events"));
     frag.appendChild(evRail);
     MODEL.slices.forEach((s,i)=>frag.appendChild(eventsCell(s, i, ctxOrder, colors)));
+    frag.appendChild(EMC.scenarioRow(MODEL.slices));
 
     board.appendChild(frag);
 
@@ -466,7 +467,7 @@
     });
     board.addEventListener("click", e=>{
       if(e.target.closest(".hotspot")) return;
-      const node = e.target.closest(".slice-head, .card, .ext-sticky");
+      const node = e.target.closest(".slice-head, .card, .ext-sticky, .band.scenarios");
       if(node) EMC.openSlice(+node.dataset.slice);
     });
   }
@@ -479,7 +480,7 @@
       const sliceVisible = state.statuses.size===0 || state.statuses.has(st);
       const head = board.querySelector('.slice-head[data-slice="'+i+'"]');
       if(head) head.classList.toggle("filtered", !sliceVisible);
-      board.querySelectorAll('.actor-card[data-slice="'+i+'"]').forEach(actor=>actor.classList.toggle("filtered", !sliceVisible));
+      board.querySelectorAll('.actor-card[data-slice="'+i+'"], .band.scenarios[data-slice="'+i+'"]').forEach(node=>node.classList.toggle("filtered", !sliceVisible));
       s.elements.forEach(e=>{
         const okCtx = state.context==="__all" || !e.ctx || e.ctx===state.context;
         const filtered = !(sliceVisible && okCtx);
