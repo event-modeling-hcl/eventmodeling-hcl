@@ -185,6 +185,7 @@ function scenarioHTML(scn){
       `<div class="cn">${esc(t.title)}</div>`+
       (t.ref?refChip(t.refKind,t.ref):"")+
       (t.error?`<div class="ex err-msg">${esc(t.error)}</div>`:"")+
+      (t.errorKind?`<span class="flag">${esc(t.errorKind)}</span>`:"")+
       (t.emptyList?`<span class="flag">expect_empty_list</span>`:"")+
       (t.noDispatch?`<span class="flag">expect_no_dispatch</span>`:"")+`</div></div>`);
   });

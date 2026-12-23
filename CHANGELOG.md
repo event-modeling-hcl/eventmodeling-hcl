@@ -10,6 +10,7 @@ and typed IR. The authoritative Event Modeling HCL language history is in the
 
 - Error kinds. An optional `error_kind` on a step whose target is `error` gives the refusal a stable name for software, next to the reason that a person reads. A value that is not lower snake case is `EM003`. `error_kind` on a step with another legal target is `EM304`.
 - The typed IR of a scenario step has `error_kind`. `emhcl diff` reports a change of it as a change of the scenario.
+- Diagrams show the error kind below the reason in the scenario steps, and slides show it as "Error kind".
 - `examples/error-kinds.em.hcl` shows two refusals of one command.
 
 ### Changed

@@ -127,6 +127,32 @@ func TestRender_EmbedsScreenFields(t *testing.T) {
 	}
 }
 
+func TestRender_CarriesErrorKindOnlyForNamedRefusals(t *testing.T) {
+	path := filepath.Join("..", "..", "examples", "error-kinds.em.hcl")
+	source, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read example: %v", err)
+	}
+	unnamed := strings.Replace(string(source), "      error_kind = \"account_closed\"\n", "", 1)
+	loaded, diagnostics := loadTestModel(t, path, []byte(unnamed))
+	if diagnostics.HasErrors() {
+		t.Fatalf("load example: %s", diagnostics.Error())
+	}
+
+	html, err := Render(path, loaded)
+	if err != nil {
+		t.Fatalf("render example: %v", err)
+	}
+	for _, want := range []string{
+		`"error":"The withdrawal exceeds the balance.","errorKind":"insufficient_funds"}`,
+		`"error":"A closed account allows no withdrawal."}`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("rendered model JSON does not contain %s", want)
+		}
+	}
+}
+
 func TestRenderHTML_IncludesAdaptiveTimelineLayout(t *testing.T) {
 	view := &ViewModel{
 		Title:    "Layout",

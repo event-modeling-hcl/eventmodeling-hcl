@@ -367,7 +367,7 @@ func (a *adapter) adaptStep(workflowID string, source model.Step) Step {
 	return Step{
 		Title: title, RefKind: source.Target, Ref: a.referenceTitle(workflowID, source.Ref),
 		RefID:    nodeIDForReference(workflowID, source.Ref),
-		Examples: source.Examples, Fields: fieldNames, Error: source.Error,
+		Examples: source.Examples, Fields: fieldNames, Error: source.Error, ErrorKind: source.ErrorKind,
 		EmptyList: source.ExpectEmptyList, NoDispatch: source.ExpectNoDispatch,
 	}
 }

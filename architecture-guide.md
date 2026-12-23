@@ -323,7 +323,7 @@ Specification v0.9.0 ([spec RFC 0011](https://github.com/event-modeling-hcl/spec
 | DP1 Syntax | `ScenarioStepSchema` has `error_kind`. |
 | DP3 Validation | `scenarioStepRule` in `validator/attributes.go` asks for a string (`EM007`) with the spelling of a block label (`EM003`). It uses `modelIdentifier`, the one owner of that spelling. `validator/scenarios.go` reports `EM304` on a step whose legal target is not `error`. A step with `EM302` or `EM303` gets no additional `EM304`. |
 | DP4 Model | `Step.ErrorKind` holds the value as written. |
-| DP5 Output | The formatter needs no rule: `error_kind` sorts directly after `error` by name. |
+| DP5 Output | The formatter needs no rule: `error_kind` sorts directly after `error` by name. The Model view and the slides show the kind next to the reason. |
 | DP7 Interchange | An export warning at the point of loss (change rule 10). |
 
 ## Requirements for the agent skills

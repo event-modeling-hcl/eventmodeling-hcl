@@ -130,6 +130,7 @@ type Step struct {
 	Examples   json.RawMessage `json:"examples,omitempty"`
 	Fields     []string        `json:"fields,omitempty"`
 	Error      string          `json:"error,omitempty"`
+	ErrorKind  string          `json:"errorKind,omitempty"`
 	EmptyList  bool            `json:"emptyList,omitempty"`
 	NoDispatch bool            `json:"noDispatch,omitempty"`
 }
