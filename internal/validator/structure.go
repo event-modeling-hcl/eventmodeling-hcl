@@ -54,9 +54,9 @@ func (v *modelValidator) validateChapter(block *hcl.Block) hcl.Diagnostics {
 	return diagnostics
 }
 
-// validatePart checks one part block: its body, and that its
-// chapters list names at least one declared chapter, each at most once in the
-// list and in at most one part of the model.
+// validatePart checks one part block: its body, and that its chapters list
+// names at least one declared chapter, each at most once in the list and in at
+// most one part of the model.
 func (v *modelValidator) validatePart(block *hcl.Block) hcl.Diagnostics {
 	schema := syntax.PartSchema()
 	content, diagnostics := syntax.Content(block.Body, schema)

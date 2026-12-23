@@ -125,8 +125,7 @@ type modelValidator struct {
 	index modelIndex
 	// chaptered maps each workflow listed by a chapter to that chapter's id.
 	chaptered map[string]string
-	// chapterPart maps each chapter listed by a part to that part's
-	// id.
+	// chapterPart maps each chapter listed by a part to that part's id.
 	chapterPart map[string]string
 	// lifecycleAggregates maps each aggregate named by a lifecycle to the
 	// first lifecycle that names it.

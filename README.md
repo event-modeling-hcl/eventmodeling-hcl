@@ -318,14 +318,14 @@ Every `.em.hcl` file directly in the folder is a member of the model. The tool
 ignores subfolders, other files, and files with a name that starts with a dot.
 It reads the member files in byte order of their names; this order only fixes
 which location a diagnostic reports first. The typed model orders catalog
-items, chapters, parts, hotspots, workflow elements, and scenarios by
-ID, and workflows by the board.
+items, chapters, parts, hotspots, workflow elements, and scenarios by ID, and
+workflows by the board.
 
 The model contains all top-level blocks of all member files. A reference in
 one file can point to a block in any other member file. IDs are global across
 files, within the same ID space as in a one-file model. Each block kind has its
-own ID space: actors, teams, systems, bounded contexts, chapters, parts,
-and hotspots each have a separate space, and all workflow kinds share one space. The same ID
+own ID space: actors, teams, systems, bounded contexts, chapters, parts, and
+hotspots each have a separate space, and all workflow kinds share one space. The same ID
 twice in one space is error EM002, in one file or in two. The detail of that
 error gives the location of the first declaration as `file:line:column`.
 
