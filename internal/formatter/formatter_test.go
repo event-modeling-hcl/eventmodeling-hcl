@@ -337,3 +337,33 @@ bounded_context "booking" {
 		t.Fatalf("formatted =\n%s\nwant\n%s", formatted, want)
 	}
 }
+
+func TestFormat_PlacesErrorKindDirectlyAfterError(t *testing.T) {
+	source := []byte(`state_change "withdraw" {
+  scenario "refused" {
+    then {
+      error_kind = "insufficient_funds"
+      error = "The withdrawal exceeds the balance."
+      title = "Refused"
+    }
+  }
+}
+`)
+	const want = `state_change "withdraw" {
+  scenario "refused" {
+    then {
+      title      = "Refused"
+      error      = "The withdrawal exceeds the balance."
+      error_kind = "insufficient_funds"
+    }
+  }
+}
+`
+	formatted, diagnostics := Format("model.em.hcl", source)
+	if diagnostics.HasErrors() {
+		t.Fatalf("diagnostics = %s", diagnostics.Error())
+	}
+	if got := string(formatted); got != want {
+		t.Fatalf("formatted = %q, want %q", got, want)
+	}
+}

@@ -240,7 +240,8 @@ type Scenario struct {
 
 // Step is one given, when, or then step. A then step with Target "command"
 // states that the processor issues the command, or with ExpectNoDispatch
-// that it does not issue it.
+// that it does not issue it. ErrorKind is the stable name of the refusal that
+// an error step states. It is empty when the source omits it.
 type Step struct {
 	Kind             StepKind        `json:"kind"`
 	Title            string          `json:"title,omitempty"`
@@ -249,6 +250,7 @@ type Step struct {
 	Target           string          `json:"target"`
 	Ref              string          `json:"ref,omitempty"`
 	Error            string          `json:"error,omitempty"`
+	ErrorKind        string          `json:"error_kind,omitempty"`
 	Examples         json.RawMessage `json:"examples,omitempty"`
 	ExpectEmptyList  bool            `json:"expect_empty_list,omitempty"`
 	ExpectNoDispatch bool            `json:"expect_no_dispatch,omitempty"`
@@ -607,6 +609,7 @@ func decodeStep(block *hcl.Block, document *sourcepkg.Document) Step {
 		step.Target = target
 		if target == "error" {
 			step.Error = stringValue(attribute)
+			step.ErrorKind = stringValue(content.Attributes["error_kind"])
 		} else {
 			step.Ref = traversalValue(attribute)
 		}

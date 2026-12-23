@@ -73,6 +73,7 @@ emhcl validate examples/minimal.em.hcl
 emhcl validate examples/complete.em.hcl
 emhcl validate examples/pet-management-detailed.em.hcl
 emhcl validate examples/method-facts.em.hcl
+emhcl validate examples/error-kinds.em.hcl
 emhcl validate --profile strict examples/complete.em.hcl
 emhcl fmt -w examples/complete.em.hcl
 ```
@@ -491,6 +492,9 @@ given steps. It omits a `then` step with `expect_no_dispatch`. When that
 leaves no `then` step, it omits the scenario. Import accepts a `then` command
 in an automation specification whose one `when` step is a processor.
 
+The `error_kind` of v0.9.0 has no interchange equivalent either. Export writes
+the reason text of the error step, warns, and drops the kind.
+
 Warnings do not change the exit code. If native validation still reports
 errors, `import` writes the generated source for repair and exits with code 1;
 decode or semantic conversion failures leave an existing output file unchanged.
@@ -706,6 +710,24 @@ state_change "open_booking" {
 [`examples/method-facts.em.hcl`](examples/method-facts.em.hcl) uses every
 method fact in one valid model.
 
+### Error kinds
+
+An error step holds the reason that a person reads. Specification v0.9.0 adds
+an optional `error_kind`, a stable name for the refusal. API clients, tests, and
+generated code can use the name, and it stays the same when the wording changes:
+
+```hcl
+then {
+  error      = "The withdrawal exceeds the balance."
+  error_kind = "insufficient_funds"
+}
+```
+
+The name is lower snake case, or it is error EM003. `error_kind` on a step with
+another target is error EM304. The validator does not compare the names of two
+steps. [`examples/error-kinds.em.hcl`](examples/error-kinds.em.hcl) shows two
+refusals of one command.
+
 Use native values for field examples:
 
 ```hcl
@@ -730,6 +752,7 @@ field "pets" {
 - [Minimal example](examples/minimal.em.hcl): smallest useful model.
 - [Complete reference](examples/complete.em.hcl): every HCL construct of v0.7.0.
 - [Method facts](examples/method-facts.em.hcl): every construct that v0.8.0 adds.
+- [Error kinds](examples/error-kinds.em.hcl): the `error_kind` of v0.9.0.
 - [Pet-management port](examples/pet-management-detailed.em.hcl): the supplied
   five-workflow golden model in native HCL.
 - [Language decisions and migration guidance](https://github.com/event-modeling-hcl/spec):

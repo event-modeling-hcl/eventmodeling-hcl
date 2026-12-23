@@ -6,9 +6,16 @@ and typed IR. The authoritative Event Modeling HCL language history is in the
 
 ## [Unreleased]
 
+### Added
+
+- Error kinds. An optional `error_kind` on a step whose target is `error` gives the refusal a stable name for software, next to the reason that a person reads. A value that is not lower snake case is `EM003`. `error_kind` on a step with another legal target is `EM304`.
+- The typed IR of a scenario step has `error_kind`. `emhcl diff` reports a change of it as a change of the scenario.
+- `examples/error-kinds.em.hcl` shows two refusals of one command.
+
 ### Changed
 
 - The typed IR holds the effective `status` of each hotspot: `"open"` when the source omits it (Specification v0.8.1). `emhcl diff` reports no change when an author only writes `status = "open"`.
+- `emhcl export` warns and drops `error_kind`, because the interchange format has no field for it.
 
 ### Fixed
 

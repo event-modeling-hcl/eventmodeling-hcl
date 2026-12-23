@@ -165,3 +165,27 @@ func TestBuild_RecordsAreIndependentOfFileLayout(t *testing.T) {
 		t.Fatalf("IR changed when records moved to another file\none:   %s\nsplit: %s", first, second)
 	}
 }
+
+func TestBuild_HoldsErrorKindAsStated(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join("..", "..", "examples", "error-kinds.em.hcl"))
+	if err != nil {
+		t.Fatalf("read example: %v", err)
+	}
+	unnamed := strings.Replace(string(source), "      error_kind = \"account_closed\"\n", "", 1)
+	built := buildFiles(t, []syntax.File{{Name: "model.em.hcl", Source: []byte(unnamed)}})
+	workflow := workflowByID(t, built, "withdraw_money")
+
+	for scenario, want := range map[string]string{
+		"withdrawal_above_balance_is_refused":       `"error":"The withdrawal exceeds the balance.","error_kind":"insufficient_funds"`,
+		"withdrawal_from_closed_account_is_refused": `"error":"A closed account allows no withdrawal."}`,
+	} {
+		steps := scenarioByID(t, workflow, scenario).Steps
+		encoded, err := json.Marshal(steps[len(steps)-1])
+		if err != nil {
+			t.Fatalf("encode step: %v", err)
+		}
+		if !strings.Contains(string(encoded), want) {
+			t.Fatalf("error step of %s = %s, want %s", scenario, encoded, want)
+		}
+	}
+}

@@ -274,7 +274,7 @@ func ScenarioStepSchema() hcl.BodySchema {
 	return hcl.BodySchema{
 		Attributes: []hcl.AttributeSchema{
 			{Name: "title"}, {Name: "tags"}, {Name: "examples"}, {Name: "event"}, {Name: "command"},
-			{Name: "readmodel"}, {Name: "processor"}, {Name: "error"}, {Name: "expect_empty_list"}, {Name: "expect_no_dispatch"}, {Name: "fields"},
+			{Name: "readmodel"}, {Name: "processor"}, {Name: "error"}, {Name: "error_kind"}, {Name: "expect_empty_list"}, {Name: "expect_no_dispatch"}, {Name: "fields"},
 		},
 		Blocks: []hcl.BlockHeaderSchema{{Type: "field", LabelNames: []string{"name"}}},
 	}

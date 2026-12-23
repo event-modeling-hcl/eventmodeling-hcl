@@ -46,7 +46,7 @@ func TestExportProducerlessEventsAreNotCopies(t *testing.T) {
 }
 
 func TestExportSpecificationLinksSliceAndDisclosesLosses(t *testing.T) {
-	m := &model.Model{Contexts: []model.Context{{ID: "unused", Title: "unused"}, {ID: "c", Title: "c"}}, Workflows: []model.Workflow{{ID: "w", Owner: "bounded_context.c", Kind: model.StateChange, Scenarios: []model.Scenario{{ID: "s", Steps: []model.Step{{Kind: model.When, Target: "command", Ref: "command.c"}, {Kind: model.Then, Target: "error", Title: "Separate title", Error: "Failure"}}}}}}}
+	m := &model.Model{Contexts: []model.Context{{ID: "unused", Title: "unused"}, {ID: "c", Title: "c"}}, Workflows: []model.Workflow{{ID: "w", Owner: "bounded_context.c", Kind: model.StateChange, Scenarios: []model.Scenario{{ID: "s", Steps: []model.Step{{Kind: model.When, Target: "command", Ref: "command.c"}, {Kind: model.Then, Target: "error", Title: "Separate title", Error: "Failure", ErrorKind: "account_closed"}}}}}}}
 	doc, warnings, err := interchange.Export(m)
 	if err != nil {
 		t.Fatal(err)
@@ -54,7 +54,7 @@ func TestExportSpecificationLinksSliceAndDisclosesLosses(t *testing.T) {
 	if doc.Slices[0].Specifications[0].LinkedID != "workflow.w" {
 		t.Fatal("specification linkedId must name slice")
 	}
-	for _, want := range []string{"bounded_context.unused", "bounded_context.c", "Separate title"} {
+	for _, want := range []string{"bounded_context.unused", "bounded_context.c", "Separate title", `error_kind "account_closed"`} {
 		if !strings.Contains(strings.Join(warnings, "\n"), want) {
 			t.Fatalf("missing %q warning: %v", want, warnings)
 		}

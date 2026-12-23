@@ -675,6 +675,9 @@ func (e *exporter) step(specificationID, workflowID string, position int, step m
 	exported := SpecificationStep{Title: step.Title, Tags: step.Tags, ID: fmt.Sprintf("%s.%s.%d", specificationID, step.Kind, position), Index: &index, Type: stepType, Fields: e.fields(step.Fields, ""), ExpectEmptyList: step.ExpectEmptyList}
 	if step.Target == "error" {
 		exported.Title = firstNonEmpty(step.Error, step.Title)
+		if step.ErrorKind != "" {
+			e.warn("%s error_kind %q has no interchange equivalent and was not exported", exported.ID, step.ErrorKind)
+		}
 		if step.Error != "" && step.Title != "" && step.Title != step.Error {
 			e.warn("%s title %q has no interchange equivalent on an error step; the error text %q was exported as its title", exported.ID, step.Title, step.Error)
 		}

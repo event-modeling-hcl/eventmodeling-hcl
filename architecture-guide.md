@@ -133,6 +133,8 @@ The JSON schema has no field for the screen kind. Export writes an API screen as
 
 The JSON schema also has no field for the method facts of Specification v0.8.0. Export writes a warning and drops aggregate `identity`, lifecycles, evidence sources, evidence, decisions, `field_source` blocks, key flags, and scenario `case`. It omits an `empty_history` scenario, because import rejects a view specification without given steps. It omits a `then` step with `expect_no_dispatch`. When that leaves no `then` step, it omits the scenario. Import accepts a `then` command (`SPEC_COMMAND`) in an automation specification whose one `when` step resolves to a processor. This is a copy of the validator rule (change rule 11).
 
+The JSON schema has no field for `error_kind` either. Export writes the reason text of the error step as its title and a warning, and drops the kind. It does not write the kind as a tag, because import cannot tell such a tag from a tag of an author.
+
 The native language has no translation keyword. Export writes slice type `TRANSLATION` for an `automation` that has at least one edge with `External` set, and `AUTOMATION` otherwise. Import writes `TRANSLATION` as `automation`. Import writes a `board` that lists the slices in the order of their `index` value. Slices without an `index` come last, in document order. Export writes `index` as the position of the slice. Export writes off-board workflows after the board workflows, in ID order, with a warning.
 
 Round-trip stability is an acceptance criterion, not a separate FR. A round trip is export, then import, then a second export. The round trip is stable when the second export decodes to the same document as the first. The tests compare the decoded documents, not the bytes. Stability is the result of FR7.1 to FR7.6 together, so it has no DP of its own.
@@ -311,6 +313,18 @@ Inside DP3, the new rules form four children. FR3.A is the scenario facts, FR3.B
 The matrix is lower triangular. RFC 0007 section 6.3 gives the one influence across the children: record attach targets read the lifecycle declarations and the field declarations. A rename or a removal of a state, a transition, or a field breaks each record that names it (`EM102`). The repair is a rename of the reference, as for every other identity. No scenario rule reads a lifecycle, and no lifecycle rule reads `identity` or the flow edges.
 
 Specification v0.8.1 changed one value of DP4. `Hotspot.Status` is the effective status, `"open"` when the source omits it. No renderer needs its own default. The minimum of `EM405`, two scenarios in the model, was already in `validateShelfSmell`.
+
+## Error kinds in the pipeline
+
+Specification v0.9.0 ([spec RFC 0011](https://github.com/event-modeling-hcl/spec/blob/main/rfcs/0011-error-kinds.md)) adds the step attribute `error_kind`. The change adds no top-level FR and no top-level DP, so the tool matrix does not change. Each layer extends an existing DP:
+
+| Parent DP | Extension |
+| --- | --- |
+| DP1 Syntax | `ScenarioStepSchema` has `error_kind`. |
+| DP3 Validation | `scenarioStepRule` in `validator/attributes.go` asks for a string (`EM007`) with the spelling of a block label (`EM003`). It uses `modelIdentifier`, the one owner of that spelling. `validator/scenarios.go` reports `EM304` on a step whose legal target is not `error`. A step with `EM302` or `EM303` gets no additional `EM304`. |
+| DP4 Model | `Step.ErrorKind` holds the value as written. |
+| DP5 Output | The formatter needs no rule: `error_kind` sorts directly after `error` by name. |
+| DP7 Interchange | An export warning at the point of loss (change rule 10). |
 
 ## Requirements for the agent skills
 

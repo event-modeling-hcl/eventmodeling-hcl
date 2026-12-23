@@ -185,6 +185,11 @@ func (v *modelValidator) validateScenarioStep(rules, workflowID string, block *h
 			dispatch.negative, _ = literalBool(noDispatch)
 		}
 	}
+	// A target that is not allowed is already reported (EM303). The author
+	// repairs the target first, so error_kind adds no second diagnostic.
+	if errorKind := content.Attributes["error_kind"]; errorKind != nil && allowed && target != "error" {
+		diagnostics = append(diagnostics, errorDiagnostic(codeScenarioAttributeMisfit, errorKind.NameRange, "Invalid step attribute", fmt.Sprintf("error_kind names a refusal and is allowed only on a step whose target is error. This step targets: %s.", target)))
+	}
 	context := contextValidator{model: v}
 	diagnostics = append(diagnostics, context.validateElementFields(content)...)
 	return diagnostics, dispatch

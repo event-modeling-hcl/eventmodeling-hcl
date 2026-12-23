@@ -22,9 +22,12 @@ const (
 	objectListValue
 )
 
+// attributeRule is the value contract of one attribute. name asks for a
+// string with the spelling of a block label.
 type attributeRule struct {
 	kind      valueKind
 	enum      []string
+	name      bool
 	reference bool
 }
 
@@ -129,6 +132,8 @@ func scenarioStepRule(name string) (attributeRule, bool) {
 	switch name {
 	case "title", "error":
 		return attributeRule{kind: stringValue}, true
+	case "error_kind":
+		return attributeRule{kind: stringValue, name: true}, true
 	case "tags":
 		return attributeRule{kind: stringListValue}, true
 	case "examples":
@@ -316,6 +321,9 @@ func validateLiteralAttributes(attributes hcl.Attributes, schema []hcl.Attribute
 		}
 		if len(rule.enum) > 0 && !slices.Contains(rule.enum, value.AsString()) {
 			diagnostics = append(diagnostics, invalidEnum(attribute, expected.Name, rule.enum))
+		}
+		if rule.name && !modelIdentifier.MatchString(value.AsString()) {
+			diagnostics = append(diagnostics, errorDiagnostic(codeInvalidBlockLabel, attribute.Expr.Range(), "Invalid name", fmt.Sprintf("%s must use lower_snake_case, like a block label. You wrote: %q.", expected.Name, value.AsString())))
 		}
 	}
 	return diagnostics
