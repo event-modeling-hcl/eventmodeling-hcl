@@ -1,6 +1,6 @@
 # Architecture Guide
 
-This guide describes how `emhcl` is organized. It also shows how the design uses Axiomatic Design to keep changes predictable. The guide describes the current repository. The language contract is in the [Event Modeling HCL specification](https://github.com/event-modeling-hcl/spec). The tool implements Specification v0.8.0: a model is one file or one folder, a `board` block sets the story order, file layout has no meaning, an `automation` scenario has an action form and a view form, a screen has a kind, `"ui"` or `"api"`, and a model can state the method facts of RFC 0007.
+This guide describes how `emhcl` is organized. It also shows how the design uses Axiomatic Design to keep changes predictable. The guide describes the current repository. The language contract is in the [Event Modeling HCL specification](https://github.com/event-modeling-hcl/spec). The tool implements Specification v0.9.0: a model is one file or one folder, a `board` block sets the story order, file layout has no meaning, an `automation` scenario has an action form and a view form, a screen has a kind, `"ui"` or `"api"`, a model can state the method facts of RFC 0007, and an error step can state an `error_kind` (RFC 0011).
 
 The [v0.5.0 review record](v0.5.0-review.md) records the status before the fixes, the conformance defects that the review reproduced, and the difference between the local diagonal authoring controls and the decoupled semantic pipeline. The section [Known deviations](#known-deviations) lists the places where the current code does not follow this guide.
 
@@ -127,7 +127,7 @@ FR7 has six child requirements. The table gives each one its mechanism.
 | FR7.5: Keep at most one actor per slice | Import refuses a slice with two or more actors. Export refuses a workflow whose screens name two or more actors. | DP7.5: Actor gate | `rejectMultipleActors` in `import.go`, `slice` in `export.go` |
 | FR7.6: Disclose each loss | Each value that a conversion drops produces a warning. | DP7.6: Warnings at the point of loss | `warn` calls in `import.go`, `import_policy.go`, `export.go` |
 
-The actor gate follows from the language. Specification v0.8.0 gives a screen one optional actor and gives a workflow no actor attribute. A JSON slice lists actors without links to screens. Thus a slice with two actors has no correct native form. The gate stops the conversion instead of guessing. If only some screens of a workflow name the actor, export drops the actor and writes a warning.
+The actor gate follows from the language. Specification v0.9.0 gives a screen one optional actor and gives a workflow no actor attribute. A JSON slice lists actors without links to screens. Thus a slice with two actors has no correct native form. The gate stops the conversion instead of guessing. If only some screens of a workflow name the actor, export drops the actor and writes a warning.
 
 The JSON schema has no field for the screen kind. Export writes an API screen as a `SCREEN` with `apiEndpoint` and a warning. Import writes no `kind`, so the screen is a `"ui"` screen. The JSON round trip stays stable, because the JSON never holds the kind.
 
@@ -336,7 +336,7 @@ This repository keeps one obligation to the skills: the CLI contract of RFC 0001
 
 | Module | Owns | Input | Output and failure contract |
 | --- | --- | --- | --- |
-| `internal/syntax` | HCL body schemas, including the lifecycle, record, and field-source schemas of v0.8.0, and parsing | One or more files, each with a filename and source bytes | Parsed document or HCL syntax diagnostics. Each diagnostic names its own file. Two files with the same name give a diagnostic and no document. |
+| `internal/syntax` | HCL body schemas, including the lifecycle, record, and field-source schemas, and parsing | One or more files, each with a filename and source bytes | Parsed document or HCL syntax diagnostics. Each diagnostic names its own file. Two files with the same name give a diagnostic and no document. |
 | `internal/source` | Reference interpretation shared by the validator and the model, and declaration addresses | Parsed document | A wrapper around the parsed document, helpers that turn reference expressions into addresses, the split of a field reference into its element and its field path, and `AddressAt`, which turns a source range into the address of a declaration. It owns the element kinds that have a reference form. No I/O and no policy. |
 | `internal/validator` | Core language rules, the catalog index, and the judgment policy evaluator | Decoded source and a profile | Diagnostics. Without core errors, also a `ValidatedDocument`, in every profile. |
 | `internal/model` | Canonical model for renderers and interchange, with normalized edges | `ValidatedDocument` | The same `Model` for the same input. No parsing, no validation, no I/O. |

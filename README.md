@@ -4,7 +4,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/event-modeling-hcl/eventmodeling-hcl.svg)](https://pkg.go.dev/github.com/event-modeling-hcl/eventmodeling-hcl)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-`emhcl` v0.20.0 implements Event Modeling HCL Specification v0.8.0. Release v0.16.0
+`emhcl` v0.21.0 implements Event Modeling HCL Specification v0.9.0. Releases v0.17.0 to v0.20.0 implement v0.8.0. Release v0.16.0
 implements v0.7.0. Releases v0.14.0 and v0.15.0 implement v0.6.0. Releases v0.12.0 and v0.13.0 implement v0.5.0. A model can
 be one `.em.hcl` file or a folder of `.em.hcl` files.
 This repository provides a strict validator, canonical formatter, typed semantic model,
@@ -398,7 +398,7 @@ required properties (such as `sliceType`, element `fields`/`dependencies` or
 specification `linkedId`), values outside an enum, mistyped values and trailing
 content are import errors that name the offending JSON path.
 
-The native language is Specification **v0.8.0**. Actors are declared at
+The native language is Specification **v0.9.0**. Actors are declared at
 the top level and referenced by screens; workflows have no actor attribute
 or actor inheritance.
 
@@ -817,7 +817,7 @@ exhaustiveness, vulnerability, example-validation, and release checks.
 
 ## Boundaries
 
-The supported HCL Specification v0.8.0 resolves references within one model,
+The supported HCL Specification v0.9.0 resolves references within one model,
 one file or one folder, and enforces scoped identity, the board, canonical
 typed flows, scenario shape, explicit field types, field examples, and workflow
 patterns, as the
