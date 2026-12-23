@@ -310,6 +310,8 @@ Inside DP3, the new rules form four children. FR3.A is the scenario facts, FR3.B
 
 The matrix is lower triangular. RFC 0007 section 6.3 gives the one influence across the children: record attach targets read the lifecycle declarations and the field declarations. A rename or a removal of a state, a transition, or a field breaks each record that names it (`EM102`). The repair is a rename of the reference, as for every other identity. No scenario rule reads a lifecycle, and no lifecycle rule reads `identity` or the flow edges.
 
+Specification v0.8.1 changed one value of DP4. `Hotspot.Status` is the effective status, `"open"` when the source omits it. No renderer needs its own default. The minimum of `EM405`, two scenarios in the model, was already in `validateShelfSmell`.
+
 ## Requirements for the agent skills
 
 The agent skills `event-modeling` and `event-modeling-hcl` moved to the plugin `emhcl-skills` in [emhcl-plugin](https://github.com/event-modeling-hcl/emhcl-plugin). That repository owns their need N7, the requirement FR10, its child requirements, and their design matrix. Its `scripts/sync-upstream.sh --check`, with `EMHCL` set to a binary, compares the `spec_version` of `event-modeling-hcl` with `emhcl version --format json`.

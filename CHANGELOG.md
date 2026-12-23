@@ -6,6 +6,14 @@ and typed IR. The authoritative Event Modeling HCL language history is in the
 
 ## [Unreleased]
 
+### Changed
+
+- The typed IR holds the effective `status` of each hotspot: `"open"` when the source omits it (Specification v0.8.1). `emhcl diff` reports no change when an author only writes `status = "open"`.
+
+### Fixed
+
+- Hotspot pins in the diagram show `[open]` for a hotspot without a `status`. They showed `[]`.
+
 ## [v0.20.0] - 2026-12-18
 
 This release adds a Scenarios row to the HTML diagram and fixes a standard-library vulnerability.

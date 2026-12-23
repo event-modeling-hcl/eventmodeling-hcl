@@ -265,14 +265,14 @@ type Chapter struct {
 	Workflows    []string `json:"workflows,omitempty"`
 }
 
-// Hotspot is an open record. HotspotKind is the effective kind: "question"
-// when the source omits kind.
+// Hotspot is a workshop record. Status and HotspotKind are effective values:
+// "open" when the source omits status, and "question" when it omits kind.
 type Hotspot struct {
 	ID          string   `json:"id"`
 	Question    string   `json:"question"`
 	Description string   `json:"description,omitempty"`
 	On          string   `json:"on,omitempty"`
-	Status      string   `json:"status,omitempty"`
+	Status      string   `json:"status"`
 	HotspotKind string   `json:"hotspot_kind"`
 	Category    string   `json:"category,omitempty"`
 	Options     []string `json:"options,omitempty"`
@@ -770,7 +770,7 @@ func decodeChapter(block *hcl.Block) Chapter {
 
 func decodeHotspot(block *hcl.Block) Hotspot {
 	content, _ := syntax.Content(block.Body, syntax.HotspotSchema())
-	return Hotspot{ID: block.Labels[0], Question: stringValue(content.Attributes["question"]), Description: stringValue(content.Attributes["description"]), On: traversalValue(content.Attributes["on"]), Status: stringValue(content.Attributes["status"]), HotspotKind: cmp.Or(stringValue(content.Attributes["kind"]), "question"), Category: stringValue(content.Attributes["category"]), Options: stringList(content.Attributes["options"]), Concerns: stringValue(content.Attributes["concerns"])}
+	return Hotspot{ID: block.Labels[0], Question: stringValue(content.Attributes["question"]), Description: stringValue(content.Attributes["description"]), On: traversalValue(content.Attributes["on"]), Status: cmp.Or(stringValue(content.Attributes["status"]), "open"), HotspotKind: cmp.Or(stringValue(content.Attributes["kind"]), "question"), Category: stringValue(content.Attributes["category"]), Options: stringList(content.Attributes["options"]), Concerns: stringValue(content.Attributes["concerns"])}
 }
 
 func decodeLifecycle(block *hcl.Block) Lifecycle {

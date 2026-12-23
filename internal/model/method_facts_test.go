@@ -100,6 +100,9 @@ func TestBuild_HoldsRecordsWithEffectiveKinds(t *testing.T) {
 	kinds := map[string]string{}
 	for _, hotspot := range built.Hotspots {
 		kinds[hotspot.ID] = hotspot.HotspotKind
+		if hotspot.Status != "open" {
+			t.Fatalf("status of %s = %q, want the effective open", hotspot.ID, hotspot.Status)
+		}
 	}
 	if !reflect.DeepEqual(kinds, map[string]string{"late_cancellation_scenario": "request", "refund_rule": "question"}) {
 		t.Fatalf("hotspot kinds = %v, want request and the effective question", kinds)
