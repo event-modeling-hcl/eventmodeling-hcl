@@ -49,7 +49,7 @@ func (c Change) Label() string {
 
 // Models returns the changes from base to head. The order follows the unit
 // kinds (actor, team, system, bounded_context, event, aggregate, field_type,
-// workflow, chapter, storyline, hotspot, lifecycle, evidence_source, evidence,
+// workflow, chapter, part, hotspot, lifecycle, evidence_source, evidence,
 // decision, board), then the byte order of the identity inside one kind. Identical
 // models give an empty, non-nil slice.
 func Models(base, head *model.Model) []Change {
@@ -64,7 +64,7 @@ func Models(base, head *model.Model) []Change {
 	changes = append(changes, units(fieldTypes(base), fieldTypes(head), catalogUnit[model.FieldType]("field_type"), nil)...)
 	changes = append(changes, units(workflows(base), workflows(head), workflowIdentity, workflowChildren)...)
 	changes = append(changes, units(base.Chapters, head.Chapters, chapterUnit, nil)...)
-	changes = append(changes, units(base.Storylines, head.Storylines, storylineUnit, nil)...)
+	changes = append(changes, units(base.Parts, head.Parts, partUnit, nil)...)
 	changes = append(changes, units(base.Hotspots, head.Hotspots, hotspotUnit, nil)...)
 	changes = append(changes, units(base.Lifecycles, head.Lifecycles, lifecycleUnit, nil)...)
 	changes = append(changes, units(base.EvidenceSources, head.EvidenceSources, evidenceSourceUnit, nil)...)
@@ -257,9 +257,9 @@ func chapterUnit(chapter model.Chapter) (Change, string) {
 	return Change{Kind: "chapter", ID: chapter.ID}, chapter.ID
 }
 
-// storylineUnit has no address, as a chapter has none.
-func storylineUnit(storyline model.Storyline) (Change, string) {
-	return Change{Kind: "storyline", ID: storyline.ID}, storyline.ID
+// partUnit has no address, as a chapter has none.
+func partUnit(part model.Part) (Change, string) {
+	return Change{Kind: "part", ID: part.ID}, part.ID
 }
 
 func hotspotUnit(hotspot model.Hotspot) (Change, string) {

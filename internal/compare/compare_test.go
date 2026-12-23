@@ -13,7 +13,7 @@ import (
 func TestModels_CoversEveryTopLevelCollectionOfTheModel(t *testing.T) {
 	// OffBoard is derived from Board and Workflows. Edges are part of the
 	// value of their workflow.
-	covered := []string{"Actors", "Owners", "Contexts", "Board", "OffBoard", "Workflows", "Chapters", "Storylines", "Hotspots", "Lifecycles", "EvidenceSources", "Evidence", "Decisions", "Edges"}
+	covered := []string{"Actors", "Owners", "Contexts", "Board", "OffBoard", "Workflows", "Chapters", "Parts", "Hotspots", "Lifecycles", "EvidenceSources", "Evidence", "Decisions", "Edges"}
 	fields := reflect.TypeFor[model.Model]()
 	for index := range fields.NumField() {
 		if name := fields.Field(index).Name; !slices.Contains(covered, name) {
@@ -35,12 +35,12 @@ func TestModels_EdgeChangeMarksItsWorkflowOnly(t *testing.T) {
 	}
 }
 
-func TestModels_ComparesStorylinesByIDAndChapterOrder(t *testing.T) {
-	base := &model.Model{Storylines: []model.Storyline{
+func TestModels_ComparesPartsByIDAndChapterOrder(t *testing.T) {
+	base := &model.Model{Parts: []model.Part{
 		{ID: "care", Chapters: []string{"chapter.treat"}},
 		{ID: "intake", Chapters: []string{"chapter.register", "chapter.check_in"}},
 	}}
-	head := &model.Model{Storylines: []model.Storyline{
+	head := &model.Model{Parts: []model.Part{
 		{ID: "billing", Chapters: []string{"chapter.pay"}},
 		{ID: "intake", Chapters: []string{"chapter.check_in", "chapter.register"}},
 	}}
@@ -48,14 +48,14 @@ func TestModels_ComparesStorylinesByIDAndChapterOrder(t *testing.T) {
 	got := Models(base, head)
 
 	want := []Change{
-		{Change: Added, Kind: "storyline", ID: "billing"},
-		{Change: Removed, Kind: "storyline", ID: "care"},
-		{Change: Changed, Kind: "storyline", ID: "intake"},
+		{Change: Added, Kind: "part", ID: "billing"},
+		{Change: Removed, Kind: "part", ID: "care"},
+		{Change: Changed, Kind: "part", ID: "intake"},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("Models = %#v, want %#v", got, want)
 	}
-	if label := got[0].Label(); label != "storyline billing" {
-		t.Fatalf("Label = %q, want %q", label, "storyline billing")
+	if label := got[0].Label(); label != "part billing" {
+		t.Fatalf("Label = %q, want %q", label, "part billing")
 	}
 }

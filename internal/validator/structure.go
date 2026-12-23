@@ -54,18 +54,18 @@ func (v *modelValidator) validateChapter(block *hcl.Block) hcl.Diagnostics {
 	return diagnostics
 }
 
-// validateStoryline checks one storyline block: its body, and that its
+// validatePart checks one part block: its body, and that its
 // chapters list names at least one declared chapter, each at most once in the
-// list and in at most one storyline of the model.
-func (v *modelValidator) validateStoryline(block *hcl.Block) hcl.Diagnostics {
-	schema := syntax.StorylineSchema()
+// list and in at most one part of the model.
+func (v *modelValidator) validatePart(block *hcl.Block) hcl.Diagnostics {
+	schema := syntax.PartSchema()
 	content, diagnostics := syntax.Content(block.Body, schema)
-	diagnostics = append(diagnostics, validateLiteralAttributes(content.Attributes, schema.Attributes, storylineRule)...)
+	diagnostics = append(diagnostics, validateLiteralAttributes(content.Attributes, schema.Attributes, partRule)...)
 	if chapters := content.Attributes["chapters"]; chapters != nil {
 		diagnostics = append(diagnostics, v.validateReferenceList(chapters, "chapter", "")...)
-		diagnostics = append(diagnostics, v.collectStorylineChapters(block.Labels[0], chapters)...)
+		diagnostics = append(diagnostics, v.collectPartChapters(block.Labels[0], chapters)...)
 		if references, referenceDiagnostics := hcl.ExprList(chapters.Expr); !referenceDiagnostics.HasErrors() && len(references) == 0 {
-			diagnostics = append(diagnostics, errorDiagnostic(codeEmptyMembership, chapters.Expr.Range(), "Invalid storyline", "storyline must contain at least one chapter."))
+			diagnostics = append(diagnostics, errorDiagnostic(codeEmptyMembership, chapters.Expr.Range(), "Invalid part", "part must contain at least one chapter."))
 		}
 	}
 	return diagnostics

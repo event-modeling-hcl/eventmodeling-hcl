@@ -183,9 +183,9 @@ button{font-family:inherit}
 .chapter-menu a:first-child[href="#chapters"]{border-bottom:1px solid var(--line-soft); border-radius:3px 3px 0 0; margin-bottom:2px}
 .chapter-menu .n, .chapter-menu .c{font-family:var(--font-mono); font-size:10.5px; color:var(--ink-faint)}
 .chapter-menu .t{overflow-wrap:anywhere}
-/* storyline titles group the chapters of the picker */
-.chapter-menu-storyline{margin:8px 10px 2px; font-family:var(--font-cond); font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); overflow-wrap:anywhere}
-.chapter-menu-storyline.ui-label{font-weight:400; letter-spacing:0; text-transform:none}
+/* part titles group the chapters of the picker */
+.chapter-menu-part{margin:8px 10px 2px; font-family:var(--font-cond); font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); overflow-wrap:anywhere}
+.chapter-menu-part.ui-label{font-weight:400; letter-spacing:0; text-transform:none}
 #t-contextmap{text-decoration:none; white-space:nowrap}
 #t-contextmap[aria-current="page"]{background:var(--accent); border-color:var(--accent); color:#fff}
 #t-offboard{text-decoration:none; white-space:nowrap}
@@ -630,11 +630,11 @@ button{font-family:inherit}
 .chapter-empty-model{max-width:1240px;margin:auto}
 .chapter-overview.ui-group{border-style:dashed}
 .chapter-link.ui-label{color:var(--ink-soft)}
-/* storylines group the chapter cards under their titles */
-.storyline-group{max-width:1240px;margin:0 auto}
-.storyline-group+.storyline-group{margin-top:28px}
-.storyline-heading{margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);font-family:var(--font-cond);font-size:20px;line-height:1.25;overflow-wrap:anywhere}
-.storyline-heading.ui-label{font-weight:400}
+/* parts group the chapter cards under their titles */
+.part-group{max-width:1240px;margin:0 auto}
+.part-group+.part-group{margin-top:28px}
+.part-heading{margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);font-family:var(--font-cond);font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.part-heading.ui-label{font-weight:400}
 /* ----------------------- chapter story index --------------------- */
 .index-scroll{flex:1;min-height:0;min-width:0;overflow:auto;padding:24px clamp(14px,3vw,40px);background:var(--bg)}
 .index-heading{display:flex;align-items:center;gap:32px}
@@ -643,9 +643,9 @@ button{font-family:inherit}
 .index-track{display:grid;gap:28px;padding:4px 4px 24px;max-width:960px}
 .index-track:focus-visible,.index-title:focus-visible,.index-chapter a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .index-group{min-width:0}
-.index-storyline-group{display:grid;gap:20px;min-width:0}
-.index-storyline{margin:0;font-family:var(--font-cond);font-size:19px;overflow-wrap:anywhere}
-.index-storyline.ui-label{font-weight:400}
+.index-part-group{display:grid;gap:20px;min-width:0}
+.index-part{margin:0;font-family:var(--font-cond);font-size:19px;overflow-wrap:anywhere}
+.index-part.ui-label{font-weight:400}
 .index-chapter{margin:0;padding:0 0 10px;border-bottom:2px solid var(--line);font-family:var(--font-cond);font-size:15px}
 .index-chapter a{color:var(--ink-soft);text-decoration:none}
 .index-chapter a:hover{color:var(--accent-ink);text-decoration:underline}

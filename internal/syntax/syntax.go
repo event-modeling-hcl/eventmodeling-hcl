@@ -153,7 +153,7 @@ func ModelSchema() hcl.BodySchema {
 		{Type: "team", LabelNames: []string{"id"}},
 		{Type: "system", LabelNames: []string{"id"}},
 		{Type: "chapter", LabelNames: []string{"id"}},
-		{Type: "storyline", LabelNames: []string{"id"}},
+		{Type: "part", LabelNames: []string{"id"}},
 		{Type: "hotspot", LabelNames: []string{"id"}},
 		{Type: "lifecycle", LabelNames: []string{"id"}},
 		{Type: "evidence_source", LabelNames: []string{"id"}},
@@ -301,8 +301,8 @@ func ChapterSchema() hcl.BodySchema {
 	return hcl.BodySchema{Attributes: []hcl.AttributeSchema{{Name: "title"}, {Name: "description"}, {Name: "workflows", Required: true}}}
 }
 
-// StorylineSchema is the schema of a storyline block's body.
-func StorylineSchema() hcl.BodySchema {
+// PartSchema is the schema of a part block's body.
+func PartSchema() hcl.BodySchema {
 	return hcl.BodySchema{Attributes: []hcl.AttributeSchema{{Name: "title"}, {Name: "description"}, {Name: "chapters", Required: true}}}
 }
 

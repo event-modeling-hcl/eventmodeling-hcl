@@ -76,8 +76,8 @@ func BuildViewModel(title string, source *model.Model) *ViewModel {
 	assignLayout(view.Slices, view.Edges)
 	assignLayout(view.OffBoard, view.Edges)
 	view.Chapters = a.adaptChapters(source.Chapters)
-	view.Storylines = a.adaptStorylines(source.Storylines, view.Chapters)
-	view.Chapters = navigationOrder(view.Chapters, view.Storylines)
+	view.Parts = a.adaptParts(source.Parts, view.Chapters)
+	view.Chapters = navigationOrder(view.Chapters, view.Parts)
 	view.ContextMap = a.buildContextMap()
 	view.Hotspots = a.adaptHotspots(source.Hotspots)
 	return view
@@ -643,12 +643,12 @@ func (a *adapter) adaptChapters(source []model.Chapter) []Chapter {
 	return chapters
 }
 
-// adaptStorylines orders the storylines by the board, the only source of story
-// order: a storyline takes the board position of the first slice of its
-// chapters. A storyline without a board workflow comes after the others, in
-// ID order. Each storyline keeps the order of its chapters list. chapters are
+// adaptParts orders the parts by the board, the only source of story
+// order: a part takes the board position of the first slice of its
+// chapters. A part without a board workflow comes after the others, in
+// ID order. Each part keeps the order of its chapters list. chapters are
 // the adapted chapters, whose slices follow the board.
-func (a *adapter) adaptStorylines(source []model.Storyline, chapters []Chapter) []Storyline {
+func (a *adapter) adaptParts(source []model.Part, chapters []Chapter) []Part {
 	position := make(map[string]int, len(a.model.Board))
 	for index, id := range a.model.Board {
 		position[id] = index
@@ -659,33 +659,33 @@ func (a *adapter) adaptStorylines(source []model.Storyline, chapters []Chapter) 
 			start[chapter.ID] = position[chapter.Slices[0]]
 		}
 	}
-	storylines := make([]Storyline, 0, len(source))
+	parts := make([]Part, 0, len(source))
 	starts := make(map[string]int, len(source))
-	for _, storyline := range source {
-		ids := make([]string, 0, len(storyline.Chapters))
+	for _, part := range source {
+		ids := make([]string, 0, len(part.Chapters))
 		first := len(a.model.Board)
-		for _, reference := range storyline.Chapters {
+		for _, reference := range part.Chapters {
 			id := lastPart(reference)
 			ids = append(ids, id)
 			if index, ok := start[id]; ok {
 				first = min(first, index)
 			}
 		}
-		starts[storyline.ID] = first
-		storylines = append(storylines, Storyline{ID: storyline.ID, Title: label(storyline.Title, storyline.ID, storyline.TitlePresent), Chapters: ids})
+		starts[part.ID] = first
+		parts = append(parts, Part{ID: part.ID, Title: label(part.Title, part.ID, part.TitlePresent), Chapters: ids})
 	}
-	// The model sorts storylines by ID, so the stable sort keeps ID order for
-	// the storylines without a board workflow.
-	sort.SliceStable(storylines, func(left, right int) bool { return starts[storylines[left].ID] < starts[storylines[right].ID] })
-	return storylines
+	// The model sorts parts by ID, so the stable sort keeps ID order for
+	// the parts without a board workflow.
+	sort.SliceStable(parts, func(left, right int) bool { return starts[parts[left].ID] < starts[parts[right].ID] })
+	return parts
 }
 
 // navigationOrder returns the chapters in the order of the Chapter picker:
-// the chapters of each storyline, storyline by storyline, then the chapters in
-// no storyline in their model order (by ID). Without storylines, the order
+// the chapters of each part, part by part, then the chapters in
+// no part in their model order (by ID). Without parts, the order
 // does not change.
-func navigationOrder(chapters []Chapter, storylines []Storyline) []Chapter {
-	if len(storylines) == 0 {
+func navigationOrder(chapters []Chapter, parts []Part) []Chapter {
+	if len(parts) == 0 {
 		return chapters
 	}
 	byID := make(map[string]Chapter, len(chapters))
@@ -694,8 +694,8 @@ func navigationOrder(chapters []Chapter, storylines []Storyline) []Chapter {
 	}
 	ordered := make([]Chapter, 0, len(chapters))
 	placed := make(map[string]bool, len(chapters))
-	for _, storyline := range storylines {
-		for _, id := range storyline.Chapters {
+	for _, part := range parts {
+		for _, id := range part.Chapters {
 			ordered = append(ordered, byID[id])
 			placed[id] = true
 		}

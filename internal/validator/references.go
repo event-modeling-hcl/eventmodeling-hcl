@@ -64,7 +64,7 @@ func (v *modelValidator) validateReferenceList(attribute *hcl.Attribute, expecte
 }
 
 // listEntry is one entry of a membership list (the board, chapter
-// workflows, storyline chapters) that names a declared block.
+// workflows, part chapters) that names a declared block.
 type listEntry struct {
 	id      string
 	subject hcl.Range
@@ -120,23 +120,23 @@ func (v *modelValidator) collectChapterWorkflows(chapter string, attribute *hcl.
 	return diagnostics
 }
 
-// collectStorylineChapters records each declared chapter listed by storyline in
-// v.storylined. A chapter repeated in the same list is EM002; a chapter
-// already recorded for an earlier storyline block is EM019 on the later entry.
-func (v *modelValidator) collectStorylineChapters(storyline string, attribute *hcl.Attribute) hcl.Diagnostics {
+// collectPartChapters records each declared chapter listed by part in
+// v.chapterPart. A chapter repeated in the same list is EM002; a chapter
+// already recorded for an earlier part block is EM019 on the later entry.
+func (v *modelValidator) collectPartChapters(part string, attribute *hcl.Attribute) hcl.Diagnostics {
 	var diagnostics hcl.Diagnostics
 	listed := map[string]bool{}
 	for _, entry := range v.declaredEntries(attribute, "chapter") {
 		if listed[entry.id] {
-			diagnostics = append(diagnostics, errorDiagnostic(codeDuplicateID, entry.subject, "Duplicate storyline chapter", fmt.Sprintf("chapter.%s is listed more than once in storyline.%s.", entry.id, storyline)))
+			diagnostics = append(diagnostics, errorDiagnostic(codeDuplicateID, entry.subject, "Duplicate part chapter", fmt.Sprintf("chapter.%s is listed more than once in part.%s.", entry.id, part)))
 			continue
 		}
 		listed[entry.id] = true
-		if owner, exists := v.storylined[entry.id]; exists {
-			diagnostics = append(diagnostics, errorDiagnostic(codeChapterInTwoStorylines, entry.subject, "Chapter in several storylines", fmt.Sprintf("chapter.%s is already in storyline.%s.", entry.id, owner)))
+		if owner, exists := v.chapterPart[entry.id]; exists {
+			diagnostics = append(diagnostics, errorDiagnostic(codeChapterInTwoParts, entry.subject, "Chapter in several parts", fmt.Sprintf("chapter.%s is already in part.%s.", entry.id, owner)))
 			continue
 		}
-		v.storylined[entry.id] = storyline
+		v.chapterPart[entry.id] = part
 	}
 	return diagnostics
 }

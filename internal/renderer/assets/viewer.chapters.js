@@ -1,6 +1,6 @@
 /* Chapter overview: one card per chapter, previewing its first and last slice.
    The group of board workflows in no chapter carries a viewer label, styled apart.
-   With storylines, the cards of each storyline stand under its title. */
+   With parts, the cards of each part stand under its title. */
 (function(){
   function sliceSummary(slice, level){
     const node = document.createElement("section");
@@ -25,9 +25,9 @@
       host.appendChild(empty);
       return;
     }
-    // Without storylines, the cards form one list with no heading. With storylines,
+    // Without parts, the cards form one list with no heading. With parts,
     // each group is a section with its own heading, so the card titles go one level down.
-    const grouped = EMC.STORYLINES.length > 0;
+    const grouped = EMC.PARTS.length > 0;
     const level = grouped ? 3 : 2;
     EMC.chapterGroups.forEach(group=>{
       const list = document.createElement("div");
@@ -35,9 +35,9 @@
       group.chapters.forEach(chapter=>list.appendChild(chapterCard(chapter, records.indexOf(chapter), slices, level)));
       if(!grouped){ host.appendChild(list); return; }
       const section = document.createElement("section");
-      section.className = "storyline-group";
+      section.className = "part-group";
       const heading = document.createElement("h2");
-      heading.className = "storyline-heading" + (group.ui ? " ui-label" : "");
+      heading.className = "part-heading" + (group.ui ? " ui-label" : "");
       heading.textContent = group.title;
       section.append(heading, list);
       host.appendChild(section);
@@ -100,24 +100,24 @@
   window.renderIndex = function(){
     if(rendered) return;
     rendered = true;
-    const {FULL_MODEL, chapters, chapterGroups, STORYLINES, el, esc} = EMC;
+    const {FULL_MODEL, chapters, chapterGroups, PARTS, el, esc} = EMC;
     const slices = FULL_MODEL.slices || [];
     const positions = new Map(slices.map((slice,index)=>[slice.id,index+1]));
-    // With storylines, the chapters of each storyline stand in a section under its
+    // With parts, the chapters of each part stand in a section under its
     // title, and the chapter headings go one level down.
-    const grouped = STORYLINES.length > 0;
+    const grouped = PARTS.length > 0;
     const groups = chapters.length ? [] : [{chapter:null, slices, parent:track}];
-    chapterGroups.forEach(storyline=>{
-      const members = storyline.chapters.map(chapter=>{
+    chapterGroups.forEach(part=>{
+      const members = part.chapters.map(chapter=>{
         const ids = new Set(chapter.slices);
         return {chapter, slices:slices.filter(slice=>ids.has(slice.id))};
       }).filter(member=>member.slices.length);
       if(!members.length) return;
       let parent = track;
       if(grouped){
-        parent = el("section","index-storyline-group");
-        const heading = el("h3","index-storyline" + (storyline.ui ? " ui-label" : ""));
-        heading.textContent = storyline.title;
+        parent = el("section","index-part-group");
+        const heading = el("h3","index-part" + (part.ui ? " ui-label" : ""));
+        heading.textContent = part.title;
         parent.appendChild(heading);
         track.appendChild(parent);
       }

@@ -1,7 +1,7 @@
-# Storylines group the chapters of a model. The board still sets the story
-# order: the storyline "registration" comes before "care" because its chapter
-# holds the first workflow of the board, although "care" comes first in ID
-# order. The chapters of "care" follow its chapters list.
+# Parts group the chapters of a model. The board alone sets the story order. In a
+# grouped view, the part "registration" comes before the part "care", because its
+# chapter holds the first workflow of the board. The order of a chapters list
+# has no meaning.
 
 board {
   workflows = [
@@ -155,13 +155,13 @@ chapter "treatment" {
   workflows = [workflow.treat_pet]
 }
 
-storyline "registration" {
+part "registration" {
   title       = "Registration"
   description = "The clinic records a new pet."
   chapters    = [chapter.pet_records]
 }
 
-storyline "care" {
+part "care" {
   title       = "Care"
   description = "The pet comes to the clinic for a visit."
   chapters    = [chapter.booking, chapter.treatment]

@@ -121,8 +121,8 @@ func TestFormat_PreservesFieldShorthandsAndRanksFieldsAttribute(t *testing.T) {
 	}
 }
 
-func TestFormat_OrdersStorylineAttributes(t *testing.T) {
-	source := []byte(`storyline "intake" {
+func TestFormat_OrdersPartAttributes(t *testing.T) {
+	source := []byte(`part "intake" {
   chapters = [
     chapter.registration,
     chapter.arrival,
@@ -131,7 +131,7 @@ func TestFormat_OrdersStorylineAttributes(t *testing.T) {
   title = "Intake"
 }
 `)
-	const want = `storyline "intake" {
+	const want = `part "intake" {
   title       = "Intake"
   description = "The pet arrives."
   chapters = [

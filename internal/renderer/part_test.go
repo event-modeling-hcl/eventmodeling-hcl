@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
-// storylineSource has storylines whose ID order differs from the board order.
+// partSource has parts whose ID order differs from the board order.
 // The chapters list of "intake" differs from the board order too. "aside" has
-// only an off-board workflow, and "billing" is in no storyline.
-const storylineSource = `bounded_context "clinic" {}
+// only an off-board workflow, and "billing" is in no part.
+const partSource = `bounded_context "clinic" {}
 
 state_change "register" {}
 state_change "check_in" {}
@@ -47,48 +47,48 @@ chapter "archives" {
   workflows = [workflow.archive]
 }
 
-storyline "zz_intake" {
+part "zz_intake" {
   title    = "Intake"
   chapters = [chapter.arrival, chapter.registration]
 }
 
-storyline "care" {
+part "care" {
   title    = "Care"
   chapters = [chapter.treatment]
 }
 
-storyline "aside" {
+part "aside" {
   chapters = [chapter.archives]
 }
 `
 
-func TestBuildViewModel_OrdersStorylinesByTheBoardAndChaptersByStoryline(t *testing.T) {
-	loaded, diagnostics := loadTestModel(t, "storylines.em.hcl", []byte(storylineSource))
+func TestBuildViewModel_OrdersPartsByTheBoardAndChaptersByPart(t *testing.T) {
+	loaded, diagnostics := loadTestModel(t, "parts.em.hcl", []byte(partSource))
 	if diagnostics.HasErrors() {
 		t.Fatalf("load model: %s", diagnostics.Error())
 	}
 
-	view := BuildViewModel("storylines.em.hcl", loaded)
+	view := BuildViewModel("parts.em.hcl", loaded)
 
-	wantStorylines := []Storyline{
+	wantParts := []Part{
 		{ID: "zz_intake", Title: "Intake", Chapters: []string{"arrival", "registration"}},
 		{ID: "care", Title: "Care", Chapters: []string{"treatment"}},
 		{ID: "aside", Title: "aside", Chapters: []string{"archives"}},
 	}
-	if !reflect.DeepEqual(view.Storylines, wantStorylines) {
-		t.Fatalf("storylines = %#v, want board order, then the storylines without a board workflow %#v", view.Storylines, wantStorylines)
+	if !reflect.DeepEqual(view.Parts, wantParts) {
+		t.Fatalf("parts = %#v, want board order, then the parts without a board workflow %#v", view.Parts, wantParts)
 	}
 	var chapters []string
 	for _, chapter := range view.Chapters {
 		chapters = append(chapters, chapter.ID)
 	}
 	if want := []string{"arrival", "registration", "treatment", "archives", "billing"}; !reflect.DeepEqual(chapters, want) {
-		t.Fatalf("chapters = %v, want storyline chapters in list order, then the others by ID %v", chapters, want)
+		t.Fatalf("chapters = %v, want part chapters in list order, then the others by ID %v", chapters, want)
 	}
 }
 
-func TestBuildViewModel_KeepsChapterOrderWithoutStorylines(t *testing.T) {
-	source := storylineSource[:strings.Index(storylineSource, `storyline "zz_intake"`)]
+func TestBuildViewModel_KeepsChapterOrderWithoutParts(t *testing.T) {
+	source := partSource[:strings.Index(partSource, `part "zz_intake"`)]
 	loaded, diagnostics := loadTestModel(t, "chapters.em.hcl", []byte(source))
 	if diagnostics.HasErrors() {
 		t.Fatalf("load model: %s", diagnostics.Error())
@@ -107,37 +107,37 @@ func TestBuildViewModel_KeepsChapterOrderWithoutStorylines(t *testing.T) {
 	if err != nil {
 		t.Fatalf("marshal view: %v", err)
 	}
-	if !strings.Contains(string(encoded), `"storylines":[]`) {
-		t.Fatalf("JSON missing an empty storylines list: %s", encoded)
+	if !strings.Contains(string(encoded), `"parts":[]`) {
+		t.Fatalf("JSON missing an empty parts list: %s", encoded)
 	}
 }
 
-func TestRenderHTML_GroupsChaptersByStoryline(t *testing.T) {
-	loaded, diagnostics := loadTestModel(t, "storylines.em.hcl", []byte(storylineSource))
+func TestRenderHTML_GroupsChaptersByPart(t *testing.T) {
+	loaded, diagnostics := loadTestModel(t, "parts.em.hcl", []byte(partSource))
 	if diagnostics.HasErrors() {
 		t.Fatalf("load model: %s", diagnostics.Error())
 	}
 
-	html, err := RenderHTML(BuildViewModel("storylines.em.hcl", loaded))
+	html, err := RenderHTML(BuildViewModel("parts.em.hcl", loaded))
 	if err != nil {
 		t.Fatalf("render HTML: %v", err)
 	}
 	for _, expected := range []string{
-		`"storylines":[{"id":"zz_intake","title":"Intake","chapters":["arrival","registration"]}`,
-		`chapter-menu-storyline`,
-		`storyline-group`,
-		`index-storyline-group`,
-		`Not in a storyline`,
+		`"parts":[{"id":"zz_intake","title":"Intake","chapters":["arrival","registration"]}`,
+		`chapter-menu-part`,
+		`part-group`,
+		`index-part-group`,
+		`Not in a part`,
 	} {
 		if !strings.Contains(html, expected) {
-			t.Errorf("HTML missing storyline hook %q", expected)
+			t.Errorf("HTML missing part hook %q", expected)
 		}
 	}
 }
 
-// TestChapterGroupsFollowTheStorylines runs the top of viewer.js, which builds
+// TestChapterGroupsFollowTheParts runs the top of viewer.js, which builds
 // the chapter groups of the picker, the overview, and the Index.
-func TestChapterGroupsFollowTheStorylines(t *testing.T) {
+func TestChapterGroupsFollowTheParts(t *testing.T) {
 	node, err := exec.LookPath("node")
 	if err != nil {
 		t.Skip("node is required to exercise chapter grouping")
@@ -155,24 +155,24 @@ func TestChapterGroupsFollowTheStorylines(t *testing.T) {
 		assertions string
 	}{
 		{
-			name:  "storylines",
-			model: `{"slices":` + slices + `,"chapters":` + chapters + `,"storylines":[{"id":"intake","title":"Intake","chapters":["arrival","registration"]},{"id":"care","title":"Care","chapters":["treatment"]}]}`,
+			name:  "parts",
+			model: `{"slices":` + slices + `,"chapters":` + chapters + `,"parts":[{"id":"intake","title":"Intake","chapters":["arrival","registration"]},{"id":"care","title":"Care","chapters":["treatment"]}]}`,
 			assertions: `
 assert.deepStrictEqual(chapters.map(c=>c.id), ["arrival","registration","treatment","billing","__unchaptered"]);
 assert.deepStrictEqual(chapterGroups.map(g=>[g.title, g.ui, g.chapters.map(c=>c.id)]), [
   ["Intake", false, ["arrival","registration"]],
   ["Care", false, ["treatment"]],
-  ["Not in a storyline", true, ["billing","__unchaptered"]],
+  ["Not in a part", true, ["billing","__unchaptered"]],
 ]);
-assert.strictEqual(chapterGroups[0].storyline.id, "intake");
-assert.strictEqual(chapterGroups[2].storyline, null);
+assert.strictEqual(chapterGroups[0].part.id, "intake");
+assert.strictEqual(chapterGroups[2].part, null);
 assert.deepStrictEqual(chapterGroups.flatMap(g=>g.chapters), chapters);`,
 		},
 		{
-			name:  "no storylines",
-			model: `{"slices":` + slices + `,"chapters":` + chapters + `,"storylines":[]}`,
+			name:  "no parts",
+			model: `{"slices":` + slices + `,"chapters":` + chapters + `,"parts":[]}`,
 			assertions: `
-assert.strictEqual(STORYLINES.length, 0);
+assert.strictEqual(PARTS.length, 0);
 assert.strictEqual(chapterGroups.length, 1);
 assert.deepStrictEqual(chapterGroups[0].chapters, chapters);`,
 		},

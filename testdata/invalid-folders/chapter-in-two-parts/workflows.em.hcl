@@ -3,7 +3,7 @@ chapter "ordering" {
   workflows = [workflow.place_order]
 }
 
-storyline "sales" {
+part "sales" {
   title    = "Sales"
   chapters = [chapter.ordering]
 }

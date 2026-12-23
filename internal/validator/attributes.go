@@ -173,7 +173,7 @@ func chapterRule(name string) (attributeRule, bool) {
 	return stringRule(name, "title", "description")
 }
 
-func storylineRule(name string) (attributeRule, bool) {
+func partRule(name string) (attributeRule, bool) {
 	if name == "chapters" {
 		return attributeRule{reference: true}, true
 	}
