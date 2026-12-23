@@ -100,6 +100,24 @@ func TestValidateSource_ReportsInvalidParts(t *testing.T) {
 			line: 14, column: 15,
 		},
 		{
+			name: "part in a part",
+			part: "part \"intake\" {\n  chapters = [chapter.one]\n}\npart \"care\" {\n  chapters = [part.intake]\n}\n",
+			code: "EM101", summary: "Invalid reference", detail: "reference must target chapter.<id>.",
+			line: 17, column: 15,
+		},
+		{
+			name: "record on a part",
+			part: "part \"intake\" {\n  chapters = [chapter.one]\n}\nhotspot \"open\" {\n  question = \"Which pets?\"\n  status   = \"resolved\"\n  on       = part.intake\n}\n",
+			code: "EM101",
+			line: 19, column: 14,
+		},
+		{
+			name: "record on a chapter",
+			part: "part \"intake\" {\n  chapters = [chapter.one]\n}\nhotspot \"open\" {\n  question = \"Which pets?\"\n  status   = \"resolved\"\n  on       = chapter.one\n}\n",
+			code: "EM101",
+			line: 19, column: 14,
+		},
+		{
 			name: "unknown chapter",
 			part: "part \"intake\" {\n  chapters = [chapter.missing]\n}\n",
 			code: "EM102", summary: "Unresolved reference", detail: "chapter.missing is not declared in the model.",

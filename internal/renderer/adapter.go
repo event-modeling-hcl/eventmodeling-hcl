@@ -76,7 +76,10 @@ func BuildViewModel(title string, source *model.Model) *ViewModel {
 	assignLayout(view.Slices, view.Edges)
 	assignLayout(view.OffBoard, view.Edges)
 	view.Chapters = a.adaptChapters(source.Chapters)
-	view.Parts = a.adaptParts(source.Parts, view.Chapters)
+	if len(source.Parts) > 0 {
+		a.sortByBoard(view.Chapters)
+	}
+	view.Parts = adaptParts(source.Parts, view.Chapters)
 	view.Chapters = navigationOrder(view.Chapters, view.Parts)
 	view.ContextMap = a.buildContextMap()
 	view.Hotspots = a.adaptHotspots(source.Hotspots)
@@ -643,47 +646,55 @@ func (a *adapter) adaptChapters(source []model.Chapter) []Chapter {
 	return chapters
 }
 
-// adaptParts orders the parts by the board, the only source of story
-// order: a part takes the board position of the first slice of its
-// chapters. A part without a board workflow comes after the others, in
-// ID order. Each part keeps the order of its chapters list. chapters are
-// the adapted chapters, whose slices follow the board.
-func (a *adapter) adaptParts(source []model.Part, chapters []Chapter) []Part {
+// sortByBoard puts the chapters in story order: each chapter takes the board
+// position of its first slice. The chapters without a board workflow come last,
+// in their model order (by ID).
+func (a *adapter) sortByBoard(chapters []Chapter) {
 	position := make(map[string]int, len(a.model.Board))
 	for index, id := range a.model.Board {
 		position[id] = index
 	}
-	start := make(map[string]int, len(chapters))
-	for _, chapter := range chapters {
-		if len(chapter.Slices) > 0 {
-			start[chapter.ID] = position[chapter.Slices[0]]
+	start := func(chapter Chapter) int {
+		if len(chapter.Slices) == 0 {
+			return len(a.model.Board)
+		}
+		return position[chapter.Slices[0]]
+	}
+	sort.SliceStable(chapters, func(left, right int) bool { return start(chapters[left]) < start(chapters[right]) })
+}
+
+// adaptParts takes every order from chapters, which are in story order: a part
+// comes at the position of its first chapter, and its chapters keep the order
+// of chapters. The model holds the chapters of a part as a set, so a part
+// states no order of its own.
+func adaptParts(source []model.Part, chapters []Chapter) []Part {
+	owner := make(map[string]model.Part, len(chapters))
+	for _, part := range source {
+		for _, reference := range part.Chapters {
+			owner[lastPart(reference)] = part
 		}
 	}
 	parts := make([]Part, 0, len(source))
-	starts := make(map[string]int, len(source))
-	for _, part := range source {
-		ids := make([]string, 0, len(part.Chapters))
-		first := len(a.model.Board)
-		for _, reference := range part.Chapters {
-			id := lastPart(reference)
-			ids = append(ids, id)
-			if index, ok := start[id]; ok {
-				first = min(first, index)
-			}
+	index := make(map[string]int, len(source))
+	for _, chapter := range chapters {
+		part, ok := owner[chapter.ID]
+		if !ok {
+			continue
 		}
-		starts[part.ID] = first
-		parts = append(parts, Part{ID: part.ID, Title: label(part.Title, part.ID, part.TitlePresent), Chapters: ids})
+		at, seen := index[part.ID]
+		if !seen {
+			at = len(parts)
+			index[part.ID] = at
+			parts = append(parts, Part{ID: part.ID, Title: label(part.Title, part.ID, part.TitlePresent)})
+		}
+		parts[at].Chapters = append(parts[at].Chapters, chapter.ID)
 	}
-	// The model sorts parts by ID, so the stable sort keeps ID order for
-	// the parts without a board workflow.
-	sort.SliceStable(parts, func(left, right int) bool { return starts[parts[left].ID] < starts[parts[right].ID] })
 	return parts
 }
 
-// navigationOrder returns the chapters in the order of the Chapter picker:
-// the chapters of each part, part by part, then the chapters in
-// no part in their model order (by ID). Without parts, the order
-// does not change.
+// navigationOrder returns the chapters in the order of the Chapter picker: the
+// chapters of each part, part by part, then the chapters in no part. Both keep
+// the order of chapters. Without parts, the order does not change.
 func navigationOrder(chapters []Chapter, parts []Part) []Chapter {
 	if len(parts) == 0 {
 		return chapters

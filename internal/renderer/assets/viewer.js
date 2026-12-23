@@ -24,11 +24,11 @@ const normalizeChapters = model => {
   return chapters;
 };
 const chapters = normalizeChapters(FULL_MODEL);
-// Parts group the chapters. The model sends the chapters in navigation order:
-// the chapters of each part, part by part, then the chapters in no
-// part. Each run of chapters with the same part forms one group; a group
-// with no part carries a viewer label. Without parts, one group holds
-// every chapter and shows no heading.
+// Parts group the chapters. The model sends the chapters in navigation order: the
+// chapters of each part, part by part, then the chapters in no part. The board sets
+// the order of the parts and of the chapters in a part. Each run of chapters with the
+// same part forms one group; a group with no part carries a viewer label. Without
+// parts, one group holds every chapter and shows no heading.
 const PARTS = FULL_MODEL.parts || [];
 const groupChapters = (chapters, parts) => {
   const owner = new Map();

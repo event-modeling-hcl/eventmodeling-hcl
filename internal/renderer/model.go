@@ -65,8 +65,7 @@ type Chapter struct {
 	Slices []string `json:"slices"`
 }
 
-// Part lists the IDs of its chapters in the order of its chapters list.
-// The viewer shows the chapters of one part under its title.
+// Part lists the IDs of its chapters in the order of the board. The viewer shows the chapters of one part under its title.
 type Part struct {
 	ID       string   `json:"id"`
 	Title    string   `json:"title"`

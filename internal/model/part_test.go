@@ -2,13 +2,14 @@ package model
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/event-modeling-hcl/eventmodeling-hcl/internal/syntax"
 )
 
 // partModel declares its parts out of ID order. The chapters list of
-// "intake" is out of ID order and out of board order.
+// "intake" is out of ID order, which the model does not keep.
 var partModel = []string{
 	`state_change "register" {}
 state_change "check_in" {}
@@ -38,12 +39,12 @@ part "care" {
 `,
 }
 
-func TestBuild_SortsPartsByIDAndKeepsTheirChapterOrder(t *testing.T) {
+func TestBuild_SortsPartsAndTheirChaptersByID(t *testing.T) {
 	built := buildFiles(t, []syntax.File{{Name: "model.em.hcl", Source: []byte(partModel[0] + partModel[1] + partModel[2])}})
 
 	want := []Part{
 		{ID: "care", Chapters: []string{"chapter.treatment"}},
-		{ID: "intake", Title: "Intake", TitlePresent: true, Description: "The pet arrives.", Chapters: []string{"chapter.registration", "chapter.arrival"}},
+		{ID: "intake", Title: "Intake", TitlePresent: true, Description: "The pet arrives.", Chapters: []string{"chapter.arrival", "chapter.registration"}},
 	}
 	if !reflect.DeepEqual(built.Parts, want) {
 		t.Fatalf("parts = %#v, want %#v", built.Parts, want)
@@ -60,6 +61,21 @@ func TestBuild_PartsAreIndependentOfFileLayout(t *testing.T) {
 
 	if !reflect.DeepEqual(oneFile, split) {
 		t.Fatalf("split model = %+v, want the one-file model %+v", split, oneFile)
+	}
+}
+
+func TestBuild_ChapterListOfAPartIsASet(t *testing.T) {
+	source := partModel[0] + partModel[1] + partModel[2]
+	reversed := strings.Replace(source, "[chapter.registration, chapter.arrival]", "[chapter.arrival, chapter.registration]", 1)
+	if reversed == source {
+		t.Fatal("the source has no list to reverse")
+	}
+
+	first := buildFiles(t, []syntax.File{{Name: "model.em.hcl", Source: []byte(source)}})
+	second := buildFiles(t, []syntax.File{{Name: "model.em.hcl", Source: []byte(reversed)}})
+
+	if !reflect.DeepEqual(first, second) {
+		t.Fatalf("model of the reversed list = %+v, want %+v", second, first)
 	}
 }
 

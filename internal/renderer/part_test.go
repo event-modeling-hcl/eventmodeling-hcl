@@ -9,7 +9,8 @@ import (
 )
 
 // partSource has parts whose ID order differs from the board order.
-// The chapters list of "intake" differs from the board order too. "aside" has
+// The chapters list of "intake" differs from the board order too, and it has no
+// effect. "aside" has
 // only an off-board workflow, and "billing" is in no part.
 const partSource = `bounded_context "clinic" {}
 
@@ -62,7 +63,7 @@ part "aside" {
 }
 `
 
-func TestBuildViewModel_OrdersPartsByTheBoardAndChaptersByPart(t *testing.T) {
+func TestBuildViewModel_OrdersPartsAndTheirChaptersByTheBoard(t *testing.T) {
 	loaded, diagnostics := loadTestModel(t, "parts.em.hcl", []byte(partSource))
 	if diagnostics.HasErrors() {
 		t.Fatalf("load model: %s", diagnostics.Error())
@@ -71,7 +72,7 @@ func TestBuildViewModel_OrdersPartsByTheBoardAndChaptersByPart(t *testing.T) {
 	view := BuildViewModel("parts.em.hcl", loaded)
 
 	wantParts := []Part{
-		{ID: "zz_intake", Title: "Intake", Chapters: []string{"arrival", "registration"}},
+		{ID: "zz_intake", Title: "Intake", Chapters: []string{"registration", "arrival"}},
 		{ID: "care", Title: "Care", Chapters: []string{"treatment"}},
 		{ID: "aside", Title: "aside", Chapters: []string{"archives"}},
 	}
@@ -82,8 +83,36 @@ func TestBuildViewModel_OrdersPartsByTheBoardAndChaptersByPart(t *testing.T) {
 	for _, chapter := range view.Chapters {
 		chapters = append(chapters, chapter.ID)
 	}
-	if want := []string{"arrival", "registration", "treatment", "archives", "billing"}; !reflect.DeepEqual(chapters, want) {
-		t.Fatalf("chapters = %v, want part chapters in list order, then the others by ID %v", chapters, want)
+	if want := []string{"registration", "arrival", "treatment", "archives", "billing"}; !reflect.DeepEqual(chapters, want) {
+		t.Fatalf("chapters = %v, want the chapters of each part in board order, then the others %v", chapters, want)
+	}
+}
+
+// The board is the only source of story order: the order of a chapters list has
+// no effect on the view, and a reversed board reverses the parts.
+func TestBuildViewModel_TakesTheOrderOfPartsOnlyFromTheBoard(t *testing.T) {
+	const list, board = "[chapter.arrival, chapter.registration]", "[workflow.register, workflow.check_in, workflow.treat, workflow.pay]"
+	build := func(replacements ...string) *ViewModel {
+		t.Helper()
+		loaded, diagnostics := loadTestModel(t, "parts.em.hcl", []byte(strings.NewReplacer(replacements...).Replace(partSource)))
+		if diagnostics.HasErrors() {
+			t.Fatalf("load model: %s", diagnostics.Error())
+		}
+		return BuildViewModel("parts.em.hcl", loaded)
+	}
+
+	original := build()
+	if reversedList := build(list, "[chapter.registration, chapter.arrival]"); !reflect.DeepEqual(reversedList, original) {
+		t.Errorf("a reversed chapters list changes the view: %#v, want %#v", reversedList.Parts, original.Parts)
+	}
+	reversedBoard := build(board, "[workflow.pay, workflow.treat, workflow.check_in, workflow.register]")
+	want := []Part{
+		{ID: "care", Title: "Care", Chapters: []string{"treatment"}},
+		{ID: "zz_intake", Title: "Intake", Chapters: []string{"arrival", "registration"}},
+		{ID: "aside", Title: "aside", Chapters: []string{"archives"}},
+	}
+	if !reflect.DeepEqual(reversedBoard.Parts, want) {
+		t.Errorf("parts of the reversed board = %#v, want %#v", reversedBoard.Parts, want)
 	}
 }
 
@@ -123,7 +152,7 @@ func TestRenderHTML_GroupsChaptersByPart(t *testing.T) {
 		t.Fatalf("render HTML: %v", err)
 	}
 	for _, expected := range []string{
-		`"parts":[{"id":"zz_intake","title":"Intake","chapters":["arrival","registration"]}`,
+		`"parts":[{"id":"zz_intake","title":"Intake","chapters":["registration","arrival"]}`,
 		`chapter-menu-part`,
 		`part-group`,
 		`index-part-group`,

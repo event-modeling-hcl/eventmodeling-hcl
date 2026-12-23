@@ -3,8 +3,7 @@
 // The model is independent of file layout: the story sequence comes only from
 // the board, and every other collection is sorted by its qualified ID in byte
 // order. Field order, scenario step order, and the order of explicit reference
-// lists (from, to, the board, and the chapters of a part) keep their
-// source order. TitlePresent records
+// lists (from, to, and the board) keep their source order. TitlePresent records
 // whether the source states a title, including a literal empty string.
 package model
 
@@ -269,9 +268,8 @@ type Chapter struct {
 	Workflows    []string `json:"workflows,omitempty"`
 }
 
-// Part groups chapters. Chapters lists chapter.<id> references in the
-// order of the source list, which is the reading order of the chapters. A
-// part sets no board order.
+// Part groups chapters. Chapters holds chapter.<id> references in ID order,
+// because the source list is a set. A part sets no order: the board alone does.
 type Part struct {
 	ID           string   `json:"id"`
 	Title        string   `json:"title,omitempty"`
@@ -787,10 +785,13 @@ func decodeChapter(block *hcl.Block) Chapter {
 	return Chapter{ID: block.Labels[0], Title: stringValue(content.Attributes["title"]), TitlePresent: content.Attributes["title"] != nil, Description: stringValue(content.Attributes["description"]), Workflows: workflows}
 }
 
-// decodePart keeps the chapters list in source order.
+// decodePart sorts the chapters by ID: the list is a set, as the workflows of a
+// chapter are.
 func decodePart(block *hcl.Block) Part {
 	content, _ := syntax.Content(block.Body, syntax.PartSchema())
-	return Part{ID: block.Labels[0], Title: stringValue(content.Attributes["title"]), TitlePresent: content.Attributes["title"] != nil, Description: stringValue(content.Attributes["description"]), Chapters: traversalList(content.Attributes["chapters"])}
+	chapters := traversalList(content.Attributes["chapters"])
+	slices.Sort(chapters)
+	return Part{ID: block.Labels[0], Title: stringValue(content.Attributes["title"]), TitlePresent: content.Attributes["title"] != nil, Description: stringValue(content.Attributes["description"]), Chapters: chapters}
 }
 
 func decodeHotspot(block *hcl.Block) Hotspot {

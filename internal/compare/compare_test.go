@@ -35,14 +35,14 @@ func TestModels_EdgeChangeMarksItsWorkflowOnly(t *testing.T) {
 	}
 }
 
-func TestModels_ComparesPartsByIDAndChapterOrder(t *testing.T) {
+func TestModels_ComparesPartsByID(t *testing.T) {
 	base := &model.Model{Parts: []model.Part{
 		{ID: "care", Chapters: []string{"chapter.treat"}},
-		{ID: "intake", Chapters: []string{"chapter.register", "chapter.check_in"}},
+		{ID: "intake", Chapters: []string{"chapter.check_in", "chapter.register"}},
 	}}
 	head := &model.Model{Parts: []model.Part{
 		{ID: "billing", Chapters: []string{"chapter.pay"}},
-		{ID: "intake", Chapters: []string{"chapter.check_in", "chapter.register"}},
+		{ID: "intake", Chapters: []string{"chapter.register"}},
 	}}
 
 	got := Models(base, head)
