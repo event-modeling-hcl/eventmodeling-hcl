@@ -6,6 +6,8 @@ and typed IR. The authoritative Event Modeling HCL language history is in the
 
 ## [Unreleased]
 
+## [v0.22.0] - 2026-12-23
+
 This release implements Event Modeling HCL Specification v0.10.0 ([spec RFC 0010](https://github.com/event-modeling-hcl/spec/blob/main/rfcs/0010-parts.md), Parts).
 Every valid v0.9.0 model stays valid with the same codes and the same severities, and `emhcl fmt` gives the same text for it.
 The diagrams of models without parts do not change. `version.Spec` is `v0.10.0`.
