@@ -1,6 +1,6 @@
 # Architecture Guide
 
-This guide describes how `emhcl` is organized. It also shows how the design uses Axiomatic Design to keep changes predictable. The guide describes the current repository. The language contract is in the [Event Modeling HCL specification](https://github.com/event-modeling-hcl/spec). The tool implements Specification v0.9.0: a model is one file or one folder, a `board` block sets the story order, file layout has no meaning, an `automation` scenario has an action form and a view form, a screen has a kind, `"ui"` or `"api"`, a model can state the method facts of RFC 0007, and an error step can state an `error_kind` (RFC 0011). The tool also accepts a `part` block that the specification does not define yet (see [Parts in the pipeline](#parts-in-the-pipeline)).
+This guide describes how `emhcl` is organized. It also shows how the design uses Axiomatic Design to keep changes predictable. The guide describes the current repository. The language contract is in the [Event Modeling HCL specification](https://github.com/event-modeling-hcl/spec). The tool implements Specification v0.10.0: a model is one file or one folder, a `board` block sets the story order, file layout has no meaning, an `automation` scenario has an action form and a view form, a screen has a kind, `"ui"` or `"api"`, a model can state the method facts of RFC 0007, an error step can state an `error_kind` (RFC 0011), and a `part` block groups chapters (RFC 0010).
 
 The [v0.5.0 review record](v0.5.0-review.md) records the status before the fixes, the conformance defects that the review reproduced, and the difference between the local diagonal authoring controls and the decoupled semantic pipeline. The section [Known deviations](#known-deviations) lists the places where the current code does not follow this guide.
 
@@ -82,7 +82,7 @@ The DP8 column has an `X` in every row from FR8 down, and a `0` in the FR1 row. 
 
 - FR2: The loader decides which files `syntax.Document.Body()` merges with `hcl.MergeFiles`. `source.Decode` only wraps that document, but every reference that DP2 interprets comes from the merged body.
 - FR3: No rule depends on the number of files. One-file and folder models use the same rules. The byte order of member files fixes only three things: which declaration a duplicate diagnostic reports as the first one, where a repeated `board` is reported, and where a missing `board` (EM015) is reported. A missing board is reported at the start of the first file.
-- FR4: The model does not depend on file order. `Model.Workflows` is the board sequence, then the off-board workflows (`Model.OffBoard`) in ID byte order. Catalog items, chapters, chapter members, parts, hotspots, lifecycles, evidence sources, evidence, decisions, workflow elements, tables, screen images, and scenarios are sorted by ID. The states, transitions, and invalid transitions of a lifecycle are sorted by ID. The field sources of a workflow are sorted by the text of the target reference. Elements sort by kind and then ID. Scenario step order and explicit reference lists (`to`, `from`, the board, the chapters of a part) keep their source order. The fields of an element are the entries of the `fields` list in source order, then the `field` blocks in source order. Edges follow the workflow order, then element ID order. Inside one element, all `to` edges come before all `from` edges, each in list order. An edge whose source is an event of an external bounded context has `External` set. `TitlePresent` distinguishes omission from a literal empty `Title`. No title is derived.
+- FR4: The model does not depend on file order. `Model.Workflows` is the board sequence, then the off-board workflows (`Model.OffBoard`) in ID byte order. Catalog items, chapters, chapter members, parts, part members, hotspots, lifecycles, evidence sources, evidence, decisions, workflow elements, tables, screen images, and scenarios are sorted by ID. The states, transitions, and invalid transitions of a lifecycle are sorted by ID. The field sources of a workflow are sorted by the text of the target reference. Elements sort by kind and then ID. Scenario step order and explicit reference lists (`to`, `from`, the board) keep their source order. The fields of an element are the entries of the `fields` list in source order, then the `field` blocks in source order. Edges follow the workflow order, then element ID order. Inside one element, all `to` edges come before all `from` edges, each in list order. An edge whose source is an event of an external bounded context has `External` set. `TitlePresent` distinguishes omission from a literal empty `Title`. No title is derived.
 - FR5, FR7, and FR6: These rows depend on DP8 through DP2, DP3, and DP4, in the same way that the guide treats DP1.
 
 FR9 is included even though migration is separate from the native pipeline. DP9 reads raw syntax through DP1 and DP8 and checks its output through DP2 and DP3. The application adapters expose migration, so FR6 also depends on DP9. The reverse influence is absent: migration does not alter the native validator's acceptance rules.
@@ -127,7 +127,7 @@ FR7 has six child requirements. The table gives each one its mechanism.
 | FR7.5: Keep at most one actor per slice | Import refuses a slice with two or more actors. Export refuses a workflow whose screens name two or more actors. | DP7.5: Actor gate | `rejectMultipleActors` in `import.go`, `slice` in `export.go` |
 | FR7.6: Disclose each loss | Each value that a conversion drops produces a warning. | DP7.6: Warnings at the point of loss | `warn` calls in `import.go`, `import_policy.go`, `export.go` |
 
-The actor gate follows from the language. Specification v0.9.0 gives a screen one optional actor and gives a workflow no actor attribute. A JSON slice lists actors without links to screens. Thus a slice with two actors has no correct native form. The gate stops the conversion instead of guessing. If only some screens of a workflow name the actor, export drops the actor and writes a warning.
+The actor gate follows from the language. Specification v0.10.0 gives a screen one optional actor and gives a workflow no actor attribute. A JSON slice lists actors without links to screens. Thus a slice with two actors has no correct native form. The gate stops the conversion instead of guessing. If only some screens of a workflow name the actor, export drops the actor and writes a warning.
 
 The JSON schema has no field for the screen kind. Export writes an API screen as a `SCREEN` with `apiEndpoint` and a warning. Import writes no `kind`, so the screen is a `"ui"` screen. The JSON round trip stays stable, because the JSON never holds the kind.
 
@@ -328,20 +328,18 @@ Specification v0.9.0 ([spec RFC 0011](https://github.com/event-modeling-hcl/spec
 
 ## Parts in the pipeline
 
-A `part` block groups chapters. Like the method facts, it adds no top-level FR and no top-level DP. Each part is a child of an existing DP, so the tool matrix keeps its lower triangular form.
+Specification v0.10.0 ([spec RFC 0010](https://github.com/event-modeling-hcl/spec/blob/main/rfcs/0010-parts.md)) adds the `part` block, which groups chapters. Like the method facts, it adds no top-level FR and no top-level DP. Each piece is a child of an existing DP, so the tool matrix keeps its lower triangular form.
 
 | Parent DP | Children that the part block adds |
 | --- | --- |
 | DP1 Syntax | `PartSchema`: an optional `title` and `description`, and a required `chapters` list. |
-| DP3 Validation | `validatePart` and `collectPartChapters` in `validator/structure.go` and `validator/references.go`. An empty list is `EM005`, a repeated entry is `EM002`, a chapter in two parts is `EM019`, and an entry that is not a declared `chapter.<id>` is `EM101` or `EM102`. `referenceExists` resolves `chapter.<id>`. No attach target and no flow root accepts a chapter, so no other rule changes. |
-| DP4 Model | `Model.Parts` in ID order. The chapters list of a part keeps its source order. |
-| DP5 Output | The formatter ranks `chapters` with `workflows`. In the renderer, `adaptParts` orders the parts by the board position of the first slice of their chapters, and `navigationOrder` sends the chapters in that order. In the viewer, `groupChapters` groups the chapters for the picker, the overview, and the Index. |
+| DP3 Validation | `validatePart` and `collectPartChapters` in `validator/structure.go` and `validator/references.go`. An empty list is `EM005`, a repeated entry is `EM002`, a chapter in two parts is `EM019`, and an entry that is not a declared `chapter.<id>` is `EM101` or `EM102`. `referenceExists` resolves `chapter.<id>`. No attach target and no flow root accepts a chapter or a part, so no other rule changes. |
+| DP4 Model | `Model.Parts` in ID order. `Part.Chapters` is a set in chapter ID order, as `Chapter.Workflows` is. |
+| DP5 Output | The formatter ranks `chapters` with `workflows`. In the renderer, `sortByBoard` puts the chapters in story order, `adaptParts` takes the order of the parts and of their chapters from it, and `navigationOrder` sends the chapters part by part. In the viewer, `groupChapters` groups the chapters for the picker, the overview, and the Index. |
 | DP6.2 Diff | `internal/compare` compares parts after chapters (change rule 23). A part has no address, as a chapter has none. |
 | DP7 Interchange | Export writes a warning and drops the parts. |
 
-The board stays the only source of story order. The renderer derives the order of the parts from the board. The chapters list of a part sets only the order of the chapters inside that part. A model without parts gives the same view model order and the same HTML pages as before.
-
-Change rule 1 puts the specification first. The specification does not define the `part` block yet, so `version.Spec` stays `v0.9.0`. The block needs a specification RFC before a release states a new specification version.
+The board stays the only source of story order. The model holds no order for the chapters of a part, so the renderer can take the order only from `Model.Board`. An ordered list would give the story order a second control, and RFC 0010 rejects it for this reason. A model without parts gives the same view model order as before, and its chapters stay in ID order.
 
 ## Requirements for the agent skills
 

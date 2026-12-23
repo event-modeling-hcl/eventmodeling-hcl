@@ -4,7 +4,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/event-modeling-hcl/eventmodeling-hcl.svg)](https://pkg.go.dev/github.com/event-modeling-hcl/eventmodeling-hcl)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-`emhcl` v0.21.0 implements Event Modeling HCL Specification v0.9.0. Releases v0.17.0 to v0.20.0 implement v0.8.0. Release v0.16.0
+`emhcl` v0.22.0 implements Event Modeling HCL Specification v0.10.0. Release v0.21.0 implements v0.9.0. Releases v0.17.0 to v0.20.0 implement v0.8.0. Release v0.16.0
 implements v0.7.0. Releases v0.14.0 and v0.15.0 implement v0.6.0. Releases v0.12.0 and v0.13.0 implement v0.5.0. A model can
 be one `.em.hcl` file or a folder of `.em.hcl` files.
 This repository provides a strict validator, canonical formatter, typed semantic model,
@@ -154,14 +154,12 @@ In Model and Compact, a **Scenarios** row shows the Given, When, and Then steps 
 The row is below the events of the slice. Select a scenario to open the slice details with examples.
 To hide the row, open **Filters** and clear **Scenarios row**.
 
-When a model has parts (see [Parts](#parts)), the **Chapter**
-picker, the **All chapters** overview, and the Index show the chapters under
-the title of their part. The parts follow the board: a part
-comes at the board position of the first slice of its chapters. A part
-without a board workflow comes last, in ID order. The chapters of a part
-follow its `chapters` list. Chapters in no part come last, in ID order,
-under **Not in a part**; this is a UI label, not a part. The ‹ ›
-arrows and the slides follow the same order. Parts do not change the URL
+When a model has parts (see [Parts](#parts)), the **Chapter** picker, the
+**All chapters** overview, and the Index show the chapters under the title of
+their part. The board sets the order: a chapter comes at the board position of
+its first slice, and a part comes at the position of its first chapter. Chapters
+in no part come last, under **Not in a part**; this is a UI label, not a part.
+The ‹ › arrows and the slides follow the same order. Parts do not change the URL
 fragments of the chapters.
 
 Scenario colors identify the referenced element, not the Given, When, or Then label.
@@ -264,8 +262,8 @@ never change the board, and the board never changes chapters.
 
 ### Parts
 
-A part groups chapters, for example the chapters of one part of the
-product. `part` blocks may live in any member file:
+A part groups chapters, so that a reader can follow a model with many chapters.
+`part` blocks may live in any member file:
 
 ```hcl
 part "care" {
@@ -278,17 +276,15 @@ part "care" {
 `title` and `description` are optional. The `chapters` list is required and
 names at least one chapter (error EM005). Each entry is a `chapter.<id>`
 reference to a declared chapter (EM101, EM102). A chapter listed twice in one
-part is error EM002, and a chapter in two parts is error EM019. A
-chapter in no part is valid and gets no diagnostic in any profile.
+part is error EM002, and a chapter in two parts is error EM019. A chapter in no
+part is valid and gets no diagnostic in any profile. Parts do not nest.
 
-The order of the `chapters` list is the reading order of the chapters in the
-diagram. Parts never change the board or the chapters. The diagram orders
-the parts by the board. `examples/parts.em.hcl` shows two
-parts.
+The `chapters` list is a set: its order has no meaning. Parts never change the
+board or the chapters, and the diagram takes the order of the parts and of
+their chapters from the board. `examples/parts.em.hcl` shows two parts.
 
-The `part` block is not in Specification v0.8.0 yet. The Event Modeling
-JSON has slice `parts`, which are a different concept: `export` drops the
-`part` blocks with a warning.
+The Event Modeling JSON has no equivalent, so `export` drops `part` blocks with
+a warning. The slice `storylines` of the JSON are a different concept.
 
 ### Split a file into a folder
 
@@ -437,7 +433,7 @@ required properties (such as `sliceType`, element `fields`/`dependencies` or
 specification `linkedId`), values outside an enum, mistyped values and trailing
 content are import errors that name the offending JSON path.
 
-The native language is Specification **v0.9.0**. Actors are declared at
+The native language is Specification **v0.10.0**. Actors are declared at
 the top level and referenced by screens; workflows have no actor attribute
 or actor inheritance.
 
@@ -505,7 +501,7 @@ including numbers, booleans, lists and `null`, are carried as JSON text strings
 and decoded on import for non-textual or `List` fields.
 
 Conversion is **not a lossless canvas archive**. Warnings disclose omitted
-slice parts, assignments/tickets, actor roles/tags and specification
+slice storylines, assignments/tickets, actor roles/tags and specification
 attachment/layout bookkeeping. Properties outside the schema are rejected
 rather than omitted.
 The JSON actor list cannot associate different actors with individual screens.
@@ -857,7 +853,7 @@ exhaustiveness, vulnerability, example-validation, and release checks.
 
 ## Boundaries
 
-The supported HCL Specification v0.9.0 resolves references within one model,
+The supported HCL Specification v0.10.0 resolves references within one model,
 one file or one folder, and enforces scoped identity, the board, canonical
 typed flows, scenario shape, explicit field types, field examples, and workflow
 patterns, as the
